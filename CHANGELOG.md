@@ -11,6 +11,15 @@
 
 ## [Unreleased]
 
+- fix(deploy): **CORS 收尾批勘误——deploy 脚本两处实改 lab-angular origin（2026-12-07 追加）**
+  ——前条 chore(cors)「.env.production 补本 origin，脚本 bootstrap/append 已含本域」与实况
+  不符：实查 master 脚本，bootstrap printf 初值与 append_if_missing 缺省值均无
+  `https://lab-angular.xiangru.uk`（当时仅 .env.production 落值；ktor 无 live 直连面，
+  OPTIONS 无法实测定性）。本批实改两处：bootstrap printf 初值 + append_if_missing 缺省值
+  补本 origin。**本仓无 origin 级 reconcile loop**（ktor 部署面暂无此件，随进 deploy 链批
+  挂账）。**坑指纹：CHANGELOG 声称「脚本已含 origin」必须 grep 实查，勿凭叙述定性。**
+  兄弟仓同步清单：lab-rails / lab-springboot / lab-aspnetcore（同款勘误）、
+  lab-go / lab-laravel / lab-fastapi（CORS 同步债①②③，整仓 0 hit，另批）。
 - chore(cors): **.env.production LAB_CORS_ALLOWED_ORIGINS 补 lab-angular prod origin
   （2026-12-07，angular X15 槽位进 deploy 链前置件收尾，nextjs 30cdb3d 同款）**——
   家族 L0.5 synced key 值漂移收口：nextjs .env.production 已带

@@ -62,8 +62,8 @@ if [ ! -f "$BASE/kotlin.env" ]; then
       printf 'LAB_SAAS_SERVICE_USER=alice\n'
       printf 'LAB_SAAS_SERVICE_PASSWORD=%s\n' "$LAB_SAAS_SERVICE_PASSWORD"
       printf 'LAB_SAAS_SERVICE_CLIENT_ID=lab-management\n'
-      # prod 只有三前端域名,无 localhost(dev origin 不进 production)
-      printf 'LAB_CORS_ALLOWED_ORIGINS=https://lab-vue.xiangru.uk,https://lab-react.xiangru.uk,https://lab-nextjs.xiangru.uk\n'
+      # prod 只有三前端域名,无 localhost(dev origin 不进 production)（angular 2026-12-07 补）
+      printf 'LAB_CORS_ALLOWED_ORIGINS=https://lab-vue.xiangru.uk,https://lab-react.xiangru.uk,https://lab-nextjs.xiangru.uk,https://lab-angular.xiangru.uk\n'
     } > "$BASE/kotlin.env"
     chown deploy:deploy "$BASE/kotlin.env" 2>/dev/null || true
     chmod 600 "$BASE/kotlin.env"
@@ -151,7 +151,7 @@ if [ -f "$BASE/kotlin.env" ]; then
   append_if_missing LAB_SSO_CALLBACK_REDIRECT 'https://lab-kotlin.xiangru.uk/login'
   append_if_missing LAB_SAAS_SERVICE_USER 'alice'
   append_if_missing LAB_SAAS_SERVICE_CLIENT_ID 'lab-management'
-  append_if_missing LAB_CORS_ALLOWED_ORIGINS 'https://lab-vue.xiangru.uk,https://lab-react.xiangru.uk,https://lab-nextjs.xiangru.uk'
+  append_if_missing LAB_CORS_ALLOWED_ORIGINS 'https://lab-vue.xiangru.uk,https://lab-react.xiangru.uk,https://lab-nextjs.xiangru.uk,https://lab-angular.xiangru.uk'
   if ! grep -q '^JWT_SIGNING_KEY=..*' "$BASE/kotlin.env"; then
     echo "ERROR: $BASE/kotlin.env JWT_SIGNING_KEY missing/empty — 去 GitHub Secrets 补 JWT_SIGNING_KEY 后重跑" >&2
     exit 1
