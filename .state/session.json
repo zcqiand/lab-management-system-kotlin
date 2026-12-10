@@ -1,23 +1,17 @@
 {
-  "schema": 1,
-  "project": "lab-management-system-kotlin",
-  "current_task": "CORS 前置件记录批收官（2026-12-07，17589fd，gate L0-L5 exit 0）",
+  "current_task": "switcher 七栈同步批收口——origin 级 CORS reconcile loop 补装收官（2026-12-10，commit 7c57f24 + tag v0.2.2-20261210 deploy 双绿，run 48446049690）",
   "done": [
-    "chore(cors) 17589fd：.env.production 补 lab-angular prod origin（本仓 gitignored，CHANGELOG 记录批）",
-    "gate L0-L5 全绿（本仓骨架面窄 20 条目，未触 shared-drift 域，无需漂移追补）"
+    "deploy 脚本 append 段补四 origin 循环（vue/react/nextjs/angular，nextjs 30cdb3d 同款形状、print e742dfa 镜像）——17589fd/5d0a060 遗留挂账「origin 级 loop 未装」销账",
+    "定性翻案：台账「无 deploy 链」系过时记录——REQ-2026-001（2026-10-25）ktor 早进 deploy 链，本批纠正台账",
+    "门 L0-L5 exit 0（bash -n 过）；tag v0.2.2 CI test+deploy 双 success",
+    "prod 实证：/health 200；preflight Origin=lab-angular 200（loop 补装 origin 生效硬证）；preflight Origin=lab-vue 200 不回归"
   ],
-  "next": [
-    "push 待人批",
-    "5.110 遗留批：I2 空租户 500 家族级修复待人裁 + M1-M5 小项",
-    "ktor 栈未进 deploy 链；进链前需 5.110① 与 live CT 覆盖"
-  ],
-  "open_questions": [
-    "I2 空租户 500 家族级修复待人裁"
-  ],
+  "next": "无挂账。CORS sync-ledger lab 表本仓转 100%（12-10 收口波四仓之一）",
+  "open_questions": [],
   "dont": [
-    "ktor 栈 gate 秒红先查 gradle PATH（记忆 gate-ops-ledger）"
+    "ktor 仓 gate 前确认 gradle PATH（秒红指纹 gate-ops-ledger）",
+    "deploy 脚本 append 段在 if [ -f kotlin.env ] 内每次 deploy 都跑——加 key 集时 bootstrap printf/append 缺省值/origin 级 loop 三处同批",
+    "gh run list --commit 短 SHA 静默返回空——盯守用 run ID"
   ],
-  "active_branch": "master",
-  "last_session_at": "2026-12-07",
-  "last_session_summary": "CORS 记录批 17589fd；drift 批与本仓无关（骨架未实现漂移域），gate 全绿"
+  "last_gate_passed_at": "2026-12-10"
 }
