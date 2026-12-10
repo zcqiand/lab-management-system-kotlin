@@ -152,6 +152,20 @@ if [ -f "$BASE/kotlin.env" ]; then
   append_if_missing LAB_SAAS_SERVICE_USER 'alice'
   append_if_missing LAB_SAAS_SERVICE_CLIENT_ID 'lab-management'
   append_if_missing LAB_CORS_ALLOWED_ORIGINS 'https://lab-vue.xiangru.uk,https://lab-react.xiangru.uk,https://lab-nextjs.xiangru.uk,https://lab-angular.xiangru.uk'
+
+  # origin 级无损追加（lab-nextjs 30cdb3d 同款形状；print e742dfa 镜像）：
+  # lab 四前端都可跨源直连本服务，存量 env-file 缺哪个 origin 就补哪个
+  # （不整值覆盖，运维手工 origin 保留）。
+  for cors_origin in "https://lab-vue.xiangru.uk" \
+                     "https://lab-react.xiangru.uk" \
+                     "https://lab-nextjs.xiangru.uk" \
+                     "https://lab-angular.xiangru.uk"; do
+    if grep -q '^LAB_CORS_ALLOWED_ORIGINS=' "$BASE/kotlin.env" && ! grep '^LAB_CORS_ALLOWED_ORIGINS=' "$BASE/kotlin.env" | grep -qF "$cors_origin"; then
+      sed -i "s#^\(LAB_CORS_ALLOWED_ORIGINS=.*\)#\1,${cors_origin}#" "$BASE/kotlin.env"
+      echo "→ reconcile LAB_CORS_ALLOWED_ORIGINS: 追加缺失 origin ${cors_origin}（origin 级，不整值覆盖）"
+    fi
+  done
+
   if ! grep -q '^JWT_SIGNING_KEY=..*' "$BASE/kotlin.env"; then
     echo "ERROR: $BASE/kotlin.env JWT_SIGNING_KEY missing/empty — 去 GitHub Secrets 补 JWT_SIGNING_KEY 后重跑" >&2
     exit 1

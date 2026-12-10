@@ -11,6 +11,13 @@
 
 ## [Unreleased]
 
+- fix(deploy): **CORS origin 级 reconcile loop 补装（2026-12-10，switcher 七栈同步批收口——
+  17589fd/5d0a060 遗留挂账「本仓无 origin 级 reconcile loop」销账）**
+  ——deploy 脚本 append 段补四 origin 循环（vue/react/nextjs/angular，nextjs 30cdb3d
+  同款形状、print e742dfa 镜像）：存量 kotlin.env 缺哪个 origin 补哪个（origin 级
+  无损追加，不整值覆盖，运维手工 origin 保留）。随下次本仓 tag deploy 生效。
+  同步清单：print（e742dfa loop 同款在册）、go（09667e9 已生效）、其余 lab 后端仓
+  （bootstrap/append 两处形状已齐）。
 - fix(deploy): **CORS 收尾批勘误——deploy 脚本两处实改 lab-angular origin（2026-12-07 追加）**
   ——前条 chore(cors)「.env.production 补本 origin，脚本 bootstrap/append 已含本域」与实况
   不符：实查 master 脚本，bootstrap printf 初值与 append_if_missing 缺省值均无
