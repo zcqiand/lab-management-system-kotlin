@@ -1,55 +1,56 @@
-# Lab 管理系统 Kotlin/Ktor 端
+# Lab Management System, Kotlin/Ktor Client
 
-简体中文 | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md)
+English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
-Lab 管理系统 Kotlin/Ktor 端（`lab-management-system-kotlin`）——一句话系统定位（待补）。
+Lab Management System, Kotlin/Ktor client (`lab-management-system-kotlin`) — one-line system positioning (TBD).
 
-本仓为《（书稿信息待补）》案例（待补）的可运行配套工程，是书稿代码块的 **source of truth**。
+This repository is the runnable companion project of the case (TBD) in "(book info TBD)", and serves as the **source of truth** for the book's code blocks.
 
-## 快速开始
+## Quick Start
 
 ```bash
-# 前置：gradle 在 PATH（本机 gradle-9.8.1，见 memory: gate-ops-ledger）
-gradle ktfmtCheck       # L1 格式
-gradle detekt           # L2 静态
-gradle compileKotlin    # L3 编译
-gradle test             # L4 测试
-gradle run              # 本地起服务（mainClass io.xr.harness.ApplicationKt，SERVER_PORT=5209）
+# Prerequisite: gradle on PATH (locally gradle-9.8.1, see memory: gate-ops-ledger)
+gradle ktfmtCheck       # L1 formatting
+gradle detekt           # L2 static checks
+gradle compileKotlin    # L3 compilation
+gradle test             # L4 tests
+gradle run              # Run the service locally (mainClass io.xr.harness.ApplicationKt, SERVER_PORT=5209)
 ```
 
-## 功能特性
+## Features
 
-按特性分点描述核心功能（见 `docs/functions/function-tree.md`）。
+Core functionality described feature by feature (see `docs/functions/function-tree.md`).
 
-## 技术栈
+## Tech Stack
 
-| 技术 | 版本 |
+| Technology | Version |
 | :--- | :--- |
-| Kotlin / Ktor | 版本全集见 version-lock.json（gradle 9.8.1 / detekt / ktfmt / exposed…） |
+| Kotlin / Ktor | full version set in version-lock.json (gradle 9.8.1 / detekt / ktfmt / exposed…) |
 
-> 依赖版本与 `version-lock.json` 的 `version_lock` 一致，不引入 lock 外的库。
+> Dependency versions match the `version_lock` in `version-lock.json`; do not introduce libraries outside the lock.
 
-## 配套书籍及章节映射
+## Companion Books and Chapter Mapping
 
-| 章 | 主题 | 对应源文件 |
+| Chapter | Topic | Source Files |
 | :--- | :--- | :--- |
-| （待补） | | |
+| (TBD) | | |
 
-### 书一《Kotlin 从入门到项目实践》（卷四）
+### Book 1 "Kotlin: From Basics to Real-World Projects" (Volume 4)
 
-- 书稿定位：xr-know-020，第 28、29、30、31 章正文代码块挂本仓 `source=` 锚点
-- 配套版本：`v0.2.1-20261025`（registry 冻结 tag，代码以此为准）
+- Book positioning: xr-know-020; the body code blocks of chapters 28, 29, 30, and 31 are anchored to this repo via `source=`
+- Companion version: `v0.2.1-20261025` (registry-frozen tag; the code defers to it)
 
-| 章 | 章题 | 对应源文件 |
+| Chapter | Chapter Title | Source Files |
 | :--- | :--- | :--- |
-| 28 | 项目一启动：建筑工程实验室管理系统需求与架构 | `src/main/kotlin/io/xr/harness/Application.kt` + `src/main/kotlin/io/xr/lab/shared/api/AuthApi.kt` + `src/main/kotlin/io/xr/lab/impl/AuthApiServiceImpl.kt` + `src/main/kotlin/io/xr/lab/impl/Errors.kt` + `src/test/kotlin/io/xr/harness/AuthSessionTest.kt` |
-| 29 | 项目一：数据模型与仓储层 | `src/main/kotlin/io/xr/lab/impl/Directory.kt` + `src/main/kotlin/io/xr/lab/impl/SnapshotCaches.kt` + `src/main/kotlin/io/xr/lab/impl/JwtIssuer.kt` + `src/main/kotlin/io/xr/lab/impl/AuthApiServiceImpl.kt` + `src/test/kotlin/io/xr/harness/AuthSessionTest.kt` |
-| 30 | 项目一：检测业务模块与流程引擎 | `src/main/kotlin/io/xr/lab/impl/AuthApiServiceImpl.kt` + `src/main/kotlin/io/xr/lab/impl/Security.kt` + `src/main/kotlin/io/xr/lab/impl/SnapshotCaches.kt` + `src/main/kotlin/io/xr/harness/Application.kt` + `src/test/kotlin/io/xr/harness/AuthSessionTest.kt` |
-| 31 | 项目一：测试防线、门控与部署收官 | `src/test/kotlin/io/xr/harness/AuthNativeLoginTest.kt` + `src/test/kotlin/io/xr/harness/AuthSsoTest.kt` + `src/test/kotlin/io/xr/harness/AuthRefreshTest.kt` + `src/main/kotlin/io/xr/lab/impl/AuthApiServiceImpl.kt` + `src/main/kotlin/io/xr/lab/impl/HttpSaasClients.kt` + `src/main/kotlin/io/xr/harness/AppConfig.kt` |
-## 快速链接
+| 28 | Project 1 Kickoff: Requirements and Architecture of the Construction Engineering Laboratory Management System | `src/main/kotlin/io/xr/harness/Application.kt` + `src/main/kotlin/io/xr/lab/shared/api/AuthApi.kt` + `src/main/kotlin/io/xr/lab/impl/AuthApiServiceImpl.kt` + `src/main/kotlin/io/xr/lab/impl/Errors.kt` + `src/test/kotlin/io/xr/harness/AuthSessionTest.kt` |
+| 29 | Project 1: Data Model and Repository Layer | `src/main/kotlin/io/xr/lab/impl/Directory.kt` + `src/main/kotlin/io/xr/lab/impl/SnapshotCaches.kt` + `src/main/kotlin/io/xr/lab/impl/JwtIssuer.kt` + `src/main/kotlin/io/xr/lab/impl/AuthApiServiceImpl.kt` + `src/test/kotlin/io/xr/harness/AuthSessionTest.kt` |
+| 30 | Project 1: Testing Business Modules and the Workflow Engine | `src/main/kotlin/io/xr/lab/impl/AuthApiServiceImpl.kt` + `src/main/kotlin/io/xr/lab/impl/Security.kt` + `src/main/kotlin/io/xr/lab/impl/SnapshotCaches.kt` + `src/main/kotlin/io/xr/harness/Application.kt` + `src/test/kotlin/io/xr/harness/AuthSessionTest.kt` |
+| 31 | Project 1: Testing Defenses, Gates, and Deployment Finale | `src/test/kotlin/io/xr/harness/AuthNativeLoginTest.kt` + `src/test/kotlin/io/xr/harness/AuthSsoTest.kt` + `src/test/kotlin/io/xr/harness/AuthRefreshTest.kt` + `src/main/kotlin/io/xr/lab/impl/AuthApiServiceImpl.kt` + `src/main/kotlin/io/xr/lab/impl/HttpSaasClients.kt` + `src/main/kotlin/io/xr/harness/AppConfig.kt` |
 
-- [CLAUDE.md](CLAUDE.md) — 开发约定与编码规范
-- [系统架构.md](docs/ARCHITECTURE.md) — 结构 / 边界 / 数据流 / 决策
-- [功能规格.md](docs/functions/function-tree.md) — 功能名称、描述与验收标准
-- [未来开发计划](PLAN.md) — 待办与迭代方向
-- [更新日志](CHANGELOG.md) — 版本变更记录
+## Quick Links
+
+- [CLAUDE.md](CLAUDE.md) — development conventions and coding standards
+- [System Architecture](docs/ARCHITECTURE.md) — structure / boundaries / data flow / decisions
+- [Function Spec](docs/functions/function-tree.md) — function names, descriptions, and acceptance criteria
+- [Future Development Plan](PLAN.md) — to-dos and iteration direction
+- [Changelog](CHANGELOG.md) — version change history
