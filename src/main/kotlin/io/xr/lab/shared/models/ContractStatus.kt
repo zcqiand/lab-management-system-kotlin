@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 合同状态
 * Values: active,archived
 */
 enum class ContractStatus(val value: kotlin.String) {

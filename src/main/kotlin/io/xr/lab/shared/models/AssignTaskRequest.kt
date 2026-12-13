@@ -15,15 +15,18 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param assigneeId 
- * @param assigneeName 
- * @param plannedTestDate 
+ * 任务分配请求（分配/改派检测负责人）
+ * @param assigneeId 负责人 ID
+ * @param assigneeName 负责人姓名
+ * @param plannedTestDate 计划检测日期
  */
 @Serializable
 data class AssignTaskRequest(
+    /* 负责人 ID */
     val assigneeId: kotlin.String? = null,
+    /* 负责人姓名 */
     val assigneeName: kotlin.String? = null,
+    /* 计划检测日期 */
     val plannedTestDate: kotlin.String? = null
 )
 {

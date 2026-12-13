@@ -15,15 +15,18 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param inspectionObjectCode 
- * @param reportNameCode 
- * @param remark 
+ * 项目↔报告名称关联行
+ * @param inspectionObjectCode 检测项目 code
+ * @param reportNameCode 报告名称 code
+ * @param remark 备注
  */
 @Serializable
 data class ObjectReportNameLink(
+    /* 检测项目 code */
     val inspectionObjectCode: kotlin.String,
+    /* 报告名称 code */
     val reportNameCode: kotlin.String,
+    /* 备注 */
     val remark: kotlin.String? = null
 )
 {

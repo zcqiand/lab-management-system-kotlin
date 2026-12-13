@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 技术要求核验状态
 * Values: draft,reviewed,verified,rejected
 */
 enum class RequirementVerificationStatus(val value: kotlin.String) {

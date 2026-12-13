@@ -15,7 +15,7 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 四码表通用创建请求（brand/model/spec/grade 四表同构复用）
  * @param code 
  * @param name 
  * @param inspectionObjectCode 

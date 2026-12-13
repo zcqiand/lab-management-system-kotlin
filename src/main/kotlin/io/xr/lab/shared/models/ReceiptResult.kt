@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 接样单检测结果
 * Values: pass,fail,
 */
 enum class ReceiptResult(val value: kotlin.String) {

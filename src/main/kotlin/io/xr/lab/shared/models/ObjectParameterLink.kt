@@ -16,19 +16,24 @@ import io.xr.lab.shared.models.QualificationLevel
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param inspectionObjectCode 
- * @param inspectionParameterCode 
- * @param qualificationLevel 
- * @param sourcePage 
- * @param remark 
+ * 项目↔参数关联行（携带资质等级与出处页码）
+ * @param inspectionObjectCode 检测项目 code
+ * @param inspectionParameterCode 检测参数 code
+ * @param qualificationLevel 资质能力等级
+ * @param sourcePage 标准原文出处页码
+ * @param remark 备注
  */
 @Serializable
 data class ObjectParameterLink(
+    /* 检测项目 code */
     val inspectionObjectCode: kotlin.String,
+    /* 检测参数 code */
     val inspectionParameterCode: kotlin.String,
+    /* 资质能力等级 */
     val qualificationLevel: QualificationLevel,
+    /* 标准原文出处页码 */
     val sourcePage: kotlin.Int? = null,
+    /* 备注 */
     val remark: kotlin.String? = null
 )
 {

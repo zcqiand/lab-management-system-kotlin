@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 试验流程 8 阶段状态
 * Values: receiving,task_assignment,data_entry,review,approval,issuance,archived,completed
 */
 enum class FlowStatus(val value: kotlin.String) {

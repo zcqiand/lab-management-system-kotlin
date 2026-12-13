@@ -15,7 +15,7 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 创建样品请求（字段语义同 Sample 实体）
  * @param receiptId 
  * @param sampleCode 
  * @param sampleName 
@@ -31,8 +31,6 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  * @param supplyUnit 
  * @param arrivalDate 
  * @param samplingDate 
- * @param curingCondition 
- * @param age 
  * @param ext 
  * @param remark 
  */
@@ -53,15 +51,11 @@ data class CreateSampleRequest(
     val supplyUnit: kotlin.String? = null,
     val arrivalDate: kotlin.String? = null,
     val samplingDate: kotlin.String? = null,
-    val curingCondition: kotlin.String? = null,
-    val age: kotlin.String? = null,
     val ext: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     val remark: kotlin.String? = null
 )
 {
         fun validate() {
-            
-            
             
             
             

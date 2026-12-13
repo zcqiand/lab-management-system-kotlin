@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 检测标准状态
 * Values: active,superseded,draft
 */
 enum class InspectionStandardStatus(val value: kotlin.String) {

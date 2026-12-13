@@ -15,11 +15,11 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 更新检测记录请求（仅传字段更新，未传字段保持不变）
  * @param sampleId 
  * @param parameterCode 
  * @param standardCode 
- * @param requirementCode 
+ * @param ext 
  * @param requirement 
  * @param result 
  * @param verdict 
@@ -29,7 +29,7 @@ data class UpdateTestRecordRequest(
     val sampleId: kotlin.String? = null,
     val parameterCode: kotlin.String? = null,
     val standardCode: kotlin.String? = null,
-    val requirementCode: kotlin.String? = null,
+    val ext: kotlin.collections.Map<kotlin.String, kotlinx.serialization.json.JsonElement>? = null,
     val requirement: kotlin.String? = null,
     val result: kotlin.String? = null,
     val verdict: kotlin.String? = null
@@ -39,7 +39,9 @@ data class UpdateTestRecordRequest(
             
             
             
-            
+            ext?.forEach { (key, value) ->
+    }
+    
             
             
             

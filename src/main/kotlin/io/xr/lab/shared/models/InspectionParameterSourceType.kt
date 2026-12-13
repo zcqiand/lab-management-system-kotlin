@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 检测参数来源类型
 * Values: official,custom
 */
 enum class InspectionParameterSourceType(val value: kotlin.String) {

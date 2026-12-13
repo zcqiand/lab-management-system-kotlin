@@ -16,17 +16,21 @@ import io.xr.lab.shared.models.FlowStatus
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param id 
- * @param ok 
- * @param message 
- * @param flowStatus 
+ * 流程批量动作逐单结果
+ * @param id 接样单 ID
+ * @param ok 本单动作是否成功
+ * @param message 失败原因（ok=false 时给出）
+ * @param flowStatus 动作后的流程状态
  */
 @Serializable
 data class FlowActionResult(
+    /* 接样单 ID */
     val id: kotlin.String,
+    /* 本单动作是否成功 */
     val ok: kotlin.Boolean,
+    /* 失败原因（ok=false 时给出） */
     val message: kotlin.String? = null,
+    /* 动作后的流程状态 */
     val flowStatus: FlowStatus? = null
 )
 {

@@ -15,27 +15,29 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param inspectionParameterCode 
- * @param paramInterfaceCode 
- * @param reportNameCode 
- * @param config 
+ * 参数↔界面关联行（可选挂报告名称与检测依据）
+ * @param inspectionParameterCode 检测参数 code
+ * @param paramInterfaceCode 参数界面 code
+ * @param reportNameCode 关联报告名称 code（可空）
+ * @param inspectionStandardCode 绑定的检测依据 code，可空=不限依据。
  */
 @Serializable
 data class ParamInterfaceLink(
+    /* 检测参数 code */
     val inspectionParameterCode: kotlin.String,
+    /* 参数界面 code */
     val paramInterfaceCode: kotlin.String,
+    /* 关联报告名称 code（可空） */
     val reportNameCode: kotlin.String? = null,
-    val config: kotlin.collections.Map<kotlin.String, kotlinx.serialization.json.JsonElement>? = null
+    /* 绑定的检测依据 code，可空=不限依据。 */
+    val inspectionStandardCode: kotlin.String? = null
 )
 {
         fun validate() {
             
             
             
-            config?.forEach { (key, value) ->
-    }
-    
+            
         }
 }
 

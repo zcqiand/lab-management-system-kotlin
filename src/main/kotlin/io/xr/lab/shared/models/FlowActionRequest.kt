@@ -16,17 +16,21 @@ import io.xr.lab.shared.models.FlowAction
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param ids 
- * @param action 
- * @param `operator` 
- * @param reason 
+ * 流程批量动作请求（提交/退回/撤回，对 ids 逐单生效）
+ * @param ids 接样单 ID 列表
+ * @param action 流程动作
+ * @param `operator` 操作人（写入流程历史）
+ * @param reason 退回/撤回原因
  */
 @Serializable
 data class FlowActionRequest(
+    /* 接样单 ID 列表 */
     val ids: kotlin.collections.List<kotlin.String>,
+    /* 流程动作 */
     val action: FlowAction,
+    /* 操作人（写入流程历史） */
     val `operator`: kotlin.String,
+    /* 退回/撤回原因 */
     val reason: kotlin.String? = null
 )
 {

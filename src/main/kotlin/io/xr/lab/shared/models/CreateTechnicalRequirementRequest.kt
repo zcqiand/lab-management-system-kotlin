@@ -9,6 +9,8 @@
 * https://openapi-generator.tech
 * Do not edit the class manually.
 */
+@file:kotlinx.serialization.UseContextualSerialization(java.math.BigDecimal::class)
+
 package io.xr.lab.shared.models
 
 import io.xr.lab.shared.models.RequirementComparison
@@ -19,7 +21,7 @@ import io.xr.lab.shared.models.RequirementVerificationStatus
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 创建技术要求请求（复合主键三键必填；字段语义同实体）
  * @param inspectionObjectCode 
  * @param inspectionParameterCode 
  * @param judgmentStandardCode 
@@ -51,8 +53,8 @@ data class CreateTechnicalRequirementRequest(
     val judgmentStandardCode: kotlin.String,
     val conditions: kotlin.String? = null,
     val valueType: RequirementValueType? = null,
-    val minValue: kotlin.Int? = null,
-    val maxValue: kotlin.Int? = null,
+    val minValue: java.math.BigDecimal? = null,
+    val maxValue: java.math.BigDecimal? = null,
     val targetValue: kotlin.String? = null,
     val expression: kotlin.String? = null,
     val unit: kotlin.String? = null,

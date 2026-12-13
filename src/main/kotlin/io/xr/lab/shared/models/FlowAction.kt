@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 流程动作
 * Values: submit,`return`,withdraw
 */
 enum class FlowAction(val value: kotlin.String) {

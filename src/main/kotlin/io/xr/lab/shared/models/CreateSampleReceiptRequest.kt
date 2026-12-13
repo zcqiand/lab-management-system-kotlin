@@ -11,11 +11,12 @@
 */
 package io.xr.lab.shared.models
 
+import io.xr.lab.shared.models.RetestMode
 
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 创建接样单请求（字段语义同 SampleReceipt 实体；流程状态由服务端初始化）
  * @param contractId 
  * @param commissionCode 
  * @param commissionDate 
@@ -42,6 +43,7 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  * @param testStartDate 
  * @param testEndDate 
  * @param originalRecordNo 
+ * @param retestMode 
  * @param remark 
  * @param judgmentBasis 
  * @param testingBasis 
@@ -75,6 +77,7 @@ data class CreateSampleReceiptRequest(
     val testStartDate: kotlin.String? = null,
     val testEndDate: kotlin.String? = null,
     val originalRecordNo: kotlin.String? = null,
+    val retestMode: RetestMode? = null,
     val remark: kotlin.String? = null,
     val judgmentBasis: kotlin.collections.List<kotlin.String>? = null,
     val testingBasis: kotlin.collections.List<kotlin.String>? = null,
@@ -82,6 +85,7 @@ data class CreateSampleReceiptRequest(
 )
 {
         fun validate() {
+            
             
             
             

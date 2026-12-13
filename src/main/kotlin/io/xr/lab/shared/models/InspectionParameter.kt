@@ -16,42 +16,35 @@ import io.xr.lab.shared.models.InspectionParameterSourceType
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param code 
- * @param name 
- * @param rawName 
- * @param canonicalName 
- * @param aliases 
- * @param sourceType 
- * @param sortOrder 
- * @param createdAt 
- * @param updatedAt 
- * @param methodText 
- * @param unit 
+ * 检测参数（最小检测粒度，计算方法/技术要求/检测记录的挂靠点）
+ * @param code 参数 code（主键）
+ * @param name 参数名称
+ * @param sourceType 来源类型（官方/自建）
+ * @param sortOrder 排序号
+ * @param createdAt 创建时间
+ * @param updatedAt 更新时间
+ * @param unit 计量单位
  */
 @Serializable
 data class InspectionParameter(
+    /* 参数 code（主键） */
     val code: kotlin.String,
+    /* 参数名称 */
     val name: kotlin.String,
-    val rawName: kotlin.String,
-    val canonicalName: kotlin.String,
-    val aliases: kotlin.collections.List<kotlin.String>,
+    /* 来源类型（官方/自建） */
     val sourceType: InspectionParameterSourceType,
+    /* 排序号 */
     val sortOrder: kotlin.Int,
+    /* 创建时间 */
     val createdAt: kotlin.String,
+    /* 更新时间 */
     val updatedAt: kotlin.String,
-    val methodText: kotlin.String? = null,
+    /* 计量单位 */
     val unit: kotlin.String? = null
 )
 {
         fun validate() {
             
-            
-            
-            
-            aliases.forEach {
-    }
-    
             
             
             

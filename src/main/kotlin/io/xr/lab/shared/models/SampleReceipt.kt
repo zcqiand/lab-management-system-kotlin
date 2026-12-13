@@ -14,103 +14,152 @@ package io.xr.lab.shared.models
 import io.xr.lab.shared.models.FlowHistoryEntry
 import io.xr.lab.shared.models.FlowStatus
 import io.xr.lab.shared.models.ReceiptResult
+import io.xr.lab.shared.models.RetestMode
 
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param id 
- * @param tenantId 
- * @param contractId 
- * @param commissionCode 
- * @param commissionDate 
- * @param categoryCode 
- * @param receivedBy 
- * @param sampleSource 
- * @param testCategory 
- * @param flowStatus 
- * @param flowHistory 
- * @param createdAt 
- * @param updatedAt 
- * @param commissionRegisterCode 
- * @param commissionRegisterDate 
- * @param projectName 
- * @param clientUnit 
- * @param buildingUnit 
- * @param supervisorUnit 
- * @param constructionUnit 
- * @param witnessUnit 
- * @param samplingLocation 
- * @param witness 
- * @param witnessPhone 
- * @param inspector 
- * @param inspectorPhone 
- * @param testEnvironment 
- * @param mainEquipment 
- * @param testOperator 
- * @param testStartDate 
- * @param testEndDate 
- * @param originalRecordNo 
- * @param remark 
- * @param judgmentBasis 
- * @param testingBasis 
- * @param testParameters 
- * @param lastSubmittedBy 
- * @param assigneeId 
- * @param assigneeName 
- * @param plannedTestDate 
- * @param reportCode 
- * @param reportDate 
- * @param conclusion 
- * @param result 
- * @param issuedAt 
+ * 接样单（M03 流程主实体，试验流程 8 阶段状态机 + 报告字段并入）
+ * @param id 接样单 ID
+ * @param tenantId 租户 ID
+ * @param contractId 所属合同 ID（逻辑 FK → contracts）
+ * @param commissionCode 委托编号
+ * @param commissionDate 委托日期
+ * @param categoryCode 检测类别 code（逻辑引用 M06 报告名称，不强制）
+ * @param receivedBy 接样人
+ * @param sampleSource 样品来源
+ * @param testCategory 检测类别（业务分类文案）
+ * @param flowStatus 试验流程状态（8 阶段状态机）
+ * @param flowHistory 流程历史（动作流水，append-only）
+ * @param createdAt 创建时间
+ * @param updatedAt 更新时间
+ * @param commissionRegisterCode 委托登记编号
+ * @param commissionRegisterDate 委托登记日期
+ * @param projectName 工程名称
+ * @param clientUnit 委托单位
+ * @param buildingUnit 建设单位
+ * @param supervisorUnit 监理单位
+ * @param constructionUnit 施工单位
+ * @param witnessUnit 见证单位
+ * @param samplingLocation 取样地点
+ * @param witness 见证人
+ * @param witnessPhone 见证人电话
+ * @param inspector 取样人
+ * @param inspectorPhone 取样人电话
+ * @param testEnvironment 检测环境
+ * @param mainEquipment 主要设备
+ * @param testOperator 检测人员
+ * @param testStartDate 检测开始日期
+ * @param testEndDate 检测结束日期
+ * @param originalRecordNo 原始记录编号
+ * @param retestMode 复验方式
+ * @param remark 备注
+ * @param judgmentBasis 判定依据标准 code 数组
+ * @param testingBasis 检测依据标准 code 数组
+ * @param testParameters 检测参数 code 数组
+ * @param lastSubmittedBy 最近一次提交人
+ * @param assigneeId 检测任务负责人 ID
+ * @param assigneeName 检测任务负责人姓名
+ * @param plannedTestDate 计划检测日期
+ * @param reportCode 报告编号
+ * @param reportDate 报告日期
+ * @param conclusion 报告结论
+ * @param result 检测结果（通过/不通过/未评定）
+ * @param issuedAt 报告签发时间
  */
 @Serializable
 data class SampleReceipt(
+    /* 接样单 ID */
     val id: kotlin.String,
+    /* 租户 ID */
     val tenantId: kotlin.String,
+    /* 所属合同 ID（逻辑 FK → contracts） */
     val contractId: kotlin.String,
+    /* 委托编号 */
     val commissionCode: kotlin.String,
+    /* 委托日期 */
     val commissionDate: kotlin.String,
+    /* 检测类别 code（逻辑引用 M06 报告名称，不强制） */
     val categoryCode: kotlin.String,
+    /* 接样人 */
     val receivedBy: kotlin.String,
+    /* 样品来源 */
     val sampleSource: kotlin.String,
+    /* 检测类别（业务分类文案） */
     val testCategory: kotlin.String,
+    /* 试验流程状态（8 阶段状态机） */
     val flowStatus: FlowStatus,
+    /* 流程历史（动作流水，append-only） */
     val flowHistory: kotlin.collections.List<FlowHistoryEntry>,
+    /* 创建时间 */
     val createdAt: kotlin.String,
+    /* 更新时间 */
     val updatedAt: kotlin.String,
+    /* 委托登记编号 */
     val commissionRegisterCode: kotlin.String? = null,
+    /* 委托登记日期 */
     val commissionRegisterDate: kotlin.String? = null,
+    /* 工程名称 */
     val projectName: kotlin.String? = null,
+    /* 委托单位 */
     val clientUnit: kotlin.String? = null,
+    /* 建设单位 */
     val buildingUnit: kotlin.String? = null,
+    /* 监理单位 */
     val supervisorUnit: kotlin.String? = null,
+    /* 施工单位 */
     val constructionUnit: kotlin.String? = null,
+    /* 见证单位 */
     val witnessUnit: kotlin.String? = null,
+    /* 取样地点 */
     val samplingLocation: kotlin.String? = null,
+    /* 见证人 */
     val witness: kotlin.String? = null,
+    /* 见证人电话 */
     val witnessPhone: kotlin.String? = null,
+    /* 取样人 */
     val inspector: kotlin.String? = null,
+    /* 取样人电话 */
     val inspectorPhone: kotlin.String? = null,
+    /* 检测环境 */
     val testEnvironment: kotlin.String? = null,
+    /* 主要设备 */
     val mainEquipment: kotlin.String? = null,
+    /* 检测人员 */
     val testOperator: kotlin.String? = null,
+    /* 检测开始日期 */
     val testStartDate: kotlin.String? = null,
+    /* 检测结束日期 */
     val testEndDate: kotlin.String? = null,
+    /* 原始记录编号 */
     val originalRecordNo: kotlin.String? = null,
+    /* 复验方式 */
+    val retestMode: RetestMode? = null,
+    /* 备注 */
     val remark: kotlin.String? = null,
+    /* 判定依据标准 code 数组 */
     val judgmentBasis: kotlin.collections.List<kotlin.String>? = null,
+    /* 检测依据标准 code 数组 */
     val testingBasis: kotlin.collections.List<kotlin.String>? = null,
+    /* 检测参数 code 数组 */
     val testParameters: kotlin.collections.List<kotlin.String>? = null,
+    /* 最近一次提交人 */
     val lastSubmittedBy: kotlin.String? = null,
+    /* 检测任务负责人 ID */
     val assigneeId: kotlin.String? = null,
+    /* 检测任务负责人姓名 */
     val assigneeName: kotlin.String? = null,
+    /* 计划检测日期 */
     val plannedTestDate: kotlin.String? = null,
+    /* 报告编号 */
     val reportCode: kotlin.String? = null,
+    /* 报告日期 */
     val reportDate: kotlin.String? = null,
+    /* 报告结论 */
     val conclusion: kotlin.String? = null,
+    /* 检测结果（通过/不通过/未评定） */
     val result: ReceiptResult? = null,
+    /* 报告签发时间 */
     val issuedAt: kotlin.String? = null
 )
 {
@@ -127,6 +176,7 @@ data class SampleReceipt(
             
             flowHistory.forEach { it.validate() }
     
+            
             
             
             

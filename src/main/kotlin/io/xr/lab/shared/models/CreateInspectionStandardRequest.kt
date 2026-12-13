@@ -16,7 +16,7 @@ import io.xr.lab.shared.models.InspectionStandardStatus
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 创建检测标准请求（字段语义同 InspectionStandard 实体）
  * @param code 
  * @param name 
  * @param version 

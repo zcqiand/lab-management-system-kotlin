@@ -15,13 +15,13 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 创建检测记录请求（字段语义同 TestRecord 实体）
  * @param sampleId 
  * @param parameterCode 
  * @param requirement 
  * @param result 
  * @param standardCode 
- * @param requirementCode 
+ * @param ext 
  * @param verdict 
  */
 @Serializable
@@ -31,7 +31,7 @@ data class CreateTestRecordRequest(
     val requirement: kotlin.String,
     val result: kotlin.String,
     val standardCode: kotlin.String? = null,
-    val requirementCode: kotlin.String? = null,
+    val ext: kotlin.collections.Map<kotlin.String, kotlinx.serialization.json.JsonElement>? = null,
     val verdict: kotlin.String? = null
 )
 {
@@ -41,7 +41,9 @@ data class CreateTestRecordRequest(
             
             
             
-            
+            ext?.forEach { (key, value) ->
+    }
+    
             
         }
 }

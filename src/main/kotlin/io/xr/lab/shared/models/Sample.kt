@@ -15,55 +15,72 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param id 
- * @param tenantId 
- * @param receiptId 
- * @param sampleCode 
- * @param ext 
- * @param createdAt 
- * @param updatedAt 
- * @param sampleName 
- * @param model 
- * @param specification 
- * @param grade 
- * @param brand 
- * @param manufacturer 
- * @param structuralPart 
- * @param representQuantity 
- * @param sampleQuantity 
- * @param batchNumber 
- * @param supplyUnit 
- * @param arrivalDate 
- * @param samplingDate 
- * @param curingCondition 
- * @param age 
- * @param remark 
+ * 样品（挂在接样单下，数据录入与检测记录的载体）
+ * @param id 样品 ID
+ * @param tenantId 租户 ID
+ * @param receiptId 所属接样单 ID（逻辑 FK → sample_receipts）
+ * @param sampleCode 样品编号（业务唯一标识，如 YP-2026-0001）
+ * @param ext 扩展属性（jsonb；报告名称级界面 ReportNameInterface 采集面落此）
+ * @param createdAt 创建时间
+ * @param updatedAt 更新时间
+ * @param sampleName 样品名称
+ * @param model 型号（逻辑引用 M04 检测字典型号码表，不强制）
+ * @param specification 规格（逻辑引用 M04 规格码表）
+ * @param grade 等级（逻辑引用 M04 等级码表）
+ * @param brand 品牌（逻辑引用 M04 品牌码表）
+ * @param manufacturer 生产单位
+ * @param structuralPart 结构部位
+ * @param representQuantity 代表数量（该样品代表的工程量，如 250 m³）
+ * @param sampleQuantity 样品数量
+ * @param batchNumber 批号
+ * @param supplyUnit 供应单位
+ * @param arrivalDate 进场日期
+ * @param samplingDate 取样日期
+ * @param remark 备注
  */
 @Serializable
 data class Sample(
+    /* 样品 ID */
     val id: kotlin.String,
+    /* 租户 ID */
     val tenantId: kotlin.String,
+    /* 所属接样单 ID（逻辑 FK → sample_receipts） */
     val receiptId: kotlin.String,
+    /* 样品编号（业务唯一标识，如 YP-2026-0001） */
     val sampleCode: kotlin.String,
+    /* 扩展属性（jsonb；报告名称级界面 ReportNameInterface 采集面落此） */
     val ext: kotlin.collections.Map<kotlin.String, kotlin.String>,
+    /* 创建时间 */
     val createdAt: kotlin.String,
+    /* 更新时间 */
     val updatedAt: kotlin.String,
+    /* 样品名称 */
     val sampleName: kotlin.String? = null,
+    /* 型号（逻辑引用 M04 检测字典型号码表，不强制） */
     val model: kotlin.String? = null,
+    /* 规格（逻辑引用 M04 规格码表） */
     val specification: kotlin.String? = null,
+    /* 等级（逻辑引用 M04 等级码表） */
     val grade: kotlin.String? = null,
+    /* 品牌（逻辑引用 M04 品牌码表） */
     val brand: kotlin.String? = null,
+    /* 生产单位 */
     val manufacturer: kotlin.String? = null,
+    /* 结构部位 */
     val structuralPart: kotlin.String? = null,
+    /* 代表数量（该样品代表的工程量，如 250 m³） */
     val representQuantity: kotlin.String? = null,
+    /* 样品数量 */
     val sampleQuantity: kotlin.String? = null,
+    /* 批号 */
     val batchNumber: kotlin.String? = null,
+    /* 供应单位 */
     val supplyUnit: kotlin.String? = null,
+    /* 进场日期 */
     val arrivalDate: kotlin.String? = null,
+    /* 取样日期 */
     val samplingDate: kotlin.String? = null,
-    val curingCondition: kotlin.String? = null,
-    val age: kotlin.String? = null,
+    /* 备注 */
     val remark: kotlin.String? = null
 )
 {
@@ -75,8 +92,6 @@ data class Sample(
             ext.forEach { (key, value) ->
     }
     
-            
-            
             
             
             

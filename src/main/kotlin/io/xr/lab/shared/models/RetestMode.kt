@@ -13,22 +13,19 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
-* Values: text,number,date,select
+* 复验方式
+* Values: none,double,original
 */
-enum class ExtFieldDefType(val value: kotlin.String) {
+enum class RetestMode(val value: kotlin.String) {
 
-    @kotlinx.serialization.SerialName("text")
-    text("text"),
+    @kotlinx.serialization.SerialName("none")
+    none("none"),
 
-    @kotlinx.serialization.SerialName("number")
-    number("number"),
+    @kotlinx.serialization.SerialName("double")
+    double("double"),
 
-    @kotlinx.serialization.SerialName("date")
-    date("date"),
-
-    @kotlinx.serialization.SerialName("select")
-    select("select");
+    @kotlinx.serialization.SerialName("original")
+    original("original");
 
 
     companion object {
@@ -37,8 +34,8 @@ enum class ExtFieldDefType(val value: kotlin.String) {
          *
          * @throws IllegalArgumentException if no enum individual is associated with the [value] passed as parameter.
          */
-        fun fromValue(value: kotlin.String): ExtFieldDefType =
-            values().firstOrNull { it.value == value } ?: throw IllegalArgumentException("No enum constant ExtFieldDefType.$value")
+        fun fromValue(value: kotlin.String): RetestMode =
+            values().firstOrNull { it.value == value } ?: throw IllegalArgumentException("No enum constant RetestMode.$value")
     }
 }
 

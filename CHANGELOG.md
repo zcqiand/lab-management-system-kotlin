@@ -11,6 +11,16 @@
 
 ## [Unreleased]
 
+- fix(kotlin): 移植 BigDecimalJsonSupport 支撑件三件套（2026-12-13，queue 件 2 lab-kotlin，
+  镜像 android 正典）——gen-shared-support 单源模板 + gen-shared.sh 后处理（含 BigDecimal
+  生成文件加 @file:UseContextualSerialization + 支撑件复制落位 infrastructure/）+ 组合根
+  Application.kt ContentNegotiation json(Json{serializersModule=…}) 注线。
+  kotlin-server 生成器对 tsp decimal 落裸 BigDecimal?（无 @Contextual），编译期即
+  SERIALIZER_NOT_FOUND×6；注线后 TechnicalRequirement 三件 compileKotlin 绿 +
+  解码探针实证（1e-11/0.4/1.2 精度无损，encode 走 JsonUnquotedLiteral 数字字面量）。
+- chore(shared): 同步契约镜像 shared 8546aa6..4d42191——四码表 tenantId 摘键（平台级
+  全局共享，2026-12-13 人裁）+ models 中文 @doc 补齐 + Calc/Print/ReportNameInterfaces
+  等多波追平；gen-shared.sh 重跑幂等核绿。
 - fix(deploy): **CORS origin 级 reconcile loop 补装（2026-12-10，switcher 七栈同步批收口——
   17589fd/5d0a060 遗留挂账「本仓无 origin 级 reconcile loop」销账）**
   ——deploy 脚本 append 段补四 origin 循环（vue/react/nextjs/angular，nextjs 30cdb3d

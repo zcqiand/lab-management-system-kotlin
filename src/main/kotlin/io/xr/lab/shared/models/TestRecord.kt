@@ -15,31 +15,42 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param id 
- * @param tenantId 
- * @param sampleId 
- * @param parameterCode 
- * @param requirement 
- * @param result 
- * @param createdAt 
- * @param updatedAt 
- * @param standardCode 
- * @param requirementCode 
- * @param verdict 
+ * 检测记录（样品 × 检测参数一条实测记录，动态表单采集原值落 ext）
+ * @param id 记录 ID
+ * @param tenantId 租户 ID
+ * @param sampleId 所属样品 ID（逻辑 FK → samples）
+ * @param parameterCode 检测参数 code（逻辑引用 M06，不强制）
+ * @param ext 动态表单采集数据（key-value 原值 + 计算产物快照），缺省 {}。
+ * @param requirement 技术要求快照（录入时点的要求文案，报告/列表直读）
+ * @param result 实测结果快照
+ * @param createdAt 创建时间
+ * @param updatedAt 更新时间
+ * @param standardCode 检测依据标准 code（逻辑引用 M06，不强制）
+ * @param verdict 判定结论快照（自动/人工判定产物）
  */
 @Serializable
 data class TestRecord(
+    /* 记录 ID */
     val id: kotlin.String,
+    /* 租户 ID */
     val tenantId: kotlin.String,
+    /* 所属样品 ID（逻辑 FK → samples） */
     val sampleId: kotlin.String,
+    /* 检测参数 code（逻辑引用 M06，不强制） */
     val parameterCode: kotlin.String,
+    /* 动态表单采集数据（key-value 原值 + 计算产物快照），缺省 {}。 */
+    val ext: kotlin.collections.Map<kotlin.String, kotlinx.serialization.json.JsonElement>,
+    /* 技术要求快照（录入时点的要求文案，报告/列表直读） */
     val requirement: kotlin.String,
+    /* 实测结果快照 */
     val result: kotlin.String,
+    /* 创建时间 */
     val createdAt: kotlin.String,
+    /* 更新时间 */
     val updatedAt: kotlin.String,
+    /* 检测依据标准 code（逻辑引用 M06，不强制） */
     val standardCode: kotlin.String? = null,
-    val requirementCode: kotlin.String? = null,
+    /* 判定结论快照（自动/人工判定产物） */
     val verdict: kotlin.String? = null
 )
 {
@@ -48,7 +59,9 @@ data class TestRecord(
             
             
             
-            
+            ext.forEach { (key, value) ->
+    }
+    
             
             
             

@@ -16,17 +16,21 @@ import io.xr.lab.shared.models.InspectionStandardRole
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param reportNameCode 
- * @param inspectionStandardCode 
- * @param role 
- * @param remark 
+ * 报告名称↔标准关联行（role 区分检测/判定依据）
+ * @param reportNameCode 报告名称 code
+ * @param inspectionStandardCode 检测标准 code
+ * @param role 标准角色
+ * @param remark 备注
  */
 @Serializable
 data class ReportNameStandardLink(
+    /* 报告名称 code */
     val reportNameCode: kotlin.String,
+    /* 检测标准 code */
     val inspectionStandardCode: kotlin.String,
+    /* 标准角色 */
     val role: InspectionStandardRole,
+    /* 备注 */
     val remark: kotlin.String? = null
 )
 {

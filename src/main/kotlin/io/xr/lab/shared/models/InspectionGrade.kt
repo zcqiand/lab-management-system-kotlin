@@ -15,30 +15,34 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param code 
- * @param tenantId 
- * @param name 
- * @param sortOrder 
- * @param createdAt 
- * @param updatedAt 
- * @param inspectionObjectCode 
- * @param remark 
+ * 等级码表（M04 四码表之一）
+ * @param code 等级 code（主键）
+ * @param name 等级名称
+ * @param sortOrder 排序号
+ * @param createdAt 创建时间
+ * @param updatedAt 更新时间
+ * @param inspectionObjectCode 归属检测对象 code（逻辑 FK → inspection_objects，不强制）
+ * @param remark 备注
  */
 @Serializable
 data class InspectionGrade(
+    /* 等级 code（主键） */
     val code: kotlin.String,
-    val tenantId: kotlin.String,
+    /* 等级名称 */
     val name: kotlin.String,
+    /* 排序号 */
     val sortOrder: kotlin.Int,
+    /* 创建时间 */
     val createdAt: kotlin.String,
+    /* 更新时间 */
     val updatedAt: kotlin.String,
+    /* 归属检测对象 code（逻辑 FK → inspection_objects，不强制） */
     val inspectionObjectCode: kotlin.String? = null,
+    /* 备注 */
     val remark: kotlin.String? = null
 )
 {
         fun validate() {
-            
             
             
             

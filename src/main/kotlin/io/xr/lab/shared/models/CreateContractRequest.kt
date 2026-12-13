@@ -16,7 +16,7 @@ import io.xr.lab.shared.models.ContractStatus
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 创建合同请求（字段语义同 Contract 实体）
  * @param contractCode 
  * @param clientUnit 
  * @param projectName 

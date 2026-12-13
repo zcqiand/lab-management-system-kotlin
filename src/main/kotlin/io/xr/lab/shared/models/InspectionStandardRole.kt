@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 检测标准角色（检测依据 / 判定依据）
 * Values: TESTING,JUDGMENT
 */
 enum class InspectionStandardRole(val value: kotlin.String) {

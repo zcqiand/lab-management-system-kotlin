@@ -15,25 +15,33 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param code 
- * @param officialNo 
- * @param name 
- * @param isOfficial 
- * @param enabled 
- * @param sortOrder 
- * @param createdAt 
- * @param updatedAt 
+ * 检测专项（能力字典顶层分类）
+ * @param code 专项 code（主键）
+ * @param officialNo 官方编号（资质认定证书附表编号等）
+ * @param name 专项名称
+ * @param isOfficial 是否官方专项
+ * @param enabled 是否启用
+ * @param sortOrder 排序号
+ * @param createdAt 创建时间
+ * @param updatedAt 更新时间
  */
 @Serializable
 data class InspectionSpecialty(
+    /* 专项 code（主键） */
     val code: kotlin.String,
+    /* 官方编号（资质认定证书附表编号等） */
     val officialNo: kotlin.String,
+    /* 专项名称 */
     val name: kotlin.String,
+    /* 是否官方专项 */
     val isOfficial: kotlin.Boolean,
+    /* 是否启用 */
     val enabled: kotlin.Boolean,
+    /* 排序号 */
     val sortOrder: kotlin.Int,
+    /* 创建时间 */
     val createdAt: kotlin.String,
+    /* 更新时间 */
     val updatedAt: kotlin.String
 )
 {

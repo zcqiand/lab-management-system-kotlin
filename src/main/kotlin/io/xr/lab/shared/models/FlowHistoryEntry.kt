@@ -17,21 +17,27 @@ import io.xr.lab.shared.models.FlowStatus
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param action 
- * @param from 
- * @param to 
- * @param `operator` 
- * @param at 
- * @param reason 
+ * 流程历史条目（flow_history jsonb 数组元素，append-only）
+ * @param action 动作类型
+ * @param from 动作前阶段
+ * @param to 动作后阶段
+ * @param `operator` 操作人
+ * @param at 动作时间
+ * @param reason 退回/撤回原因
  */
 @Serializable
 data class FlowHistoryEntry(
+    /* 动作类型 */
     val action: FlowAction,
+    /* 动作前阶段 */
     val from: FlowStatus,
+    /* 动作后阶段 */
     val to: FlowStatus,
+    /* 操作人 */
     val `operator`: kotlin.String,
+    /* 动作时间 */
     val at: kotlin.String,
+    /* 退回/撤回原因 */
     val reason: kotlin.String? = null
 )
 {

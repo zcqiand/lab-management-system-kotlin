@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 判定模式
 * Values: automatic,manual
 */
 enum class RequirementJudgmentMode(val value: kotlin.String) {

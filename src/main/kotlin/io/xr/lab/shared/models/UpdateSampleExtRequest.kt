@@ -15,7 +15,7 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 样品扩展属性整体替换请求（PUT 语义：整体覆盖，非合并）
  * @param ext 
  */
 @Serializable

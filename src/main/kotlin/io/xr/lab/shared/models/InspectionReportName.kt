@@ -11,34 +11,40 @@
 */
 package io.xr.lab.shared.models
 
-import io.xr.lab.shared.models.ExtFieldDef
 
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param code 
- * @param name 
- * @param sortOrder 
- * @param createdAt 
- * @param updatedAt 
- * @param fullName 
- * @param templatePath 
- * @param summaryName 
- * @param extFields 
- * @param description 
+ * 报告名称（检测报告模板的字典条目，接样单 categoryCode 引用）
+ * @param code 报告名称 code（主键）
+ * @param name 报告名称简称
+ * @param sortOrder 排序号
+ * @param createdAt 创建时间
+ * @param updatedAt 更新时间
+ * @param fullName 报告全称
+ * @param templatePath 报告模板路径
+ * @param summaryName 汇总表用名称
+ * @param description 描述
  */
 @Serializable
 data class InspectionReportName(
+    /* 报告名称 code（主键） */
     val code: kotlin.String,
+    /* 报告名称简称 */
     val name: kotlin.String,
+    /* 排序号 */
     val sortOrder: kotlin.Int,
+    /* 创建时间 */
     val createdAt: kotlin.String,
+    /* 更新时间 */
     val updatedAt: kotlin.String,
+    /* 报告全称 */
     val fullName: kotlin.String? = null,
+    /* 报告模板路径 */
     val templatePath: kotlin.String? = null,
+    /* 汇总表用名称 */
     val summaryName: kotlin.String? = null,
-    val extFields: kotlin.collections.List<ExtFieldDef>? = null,
+    /* 描述 */
     val description: kotlin.String? = null
 )
 {
@@ -51,8 +57,6 @@ data class InspectionReportName(
             
             
             
-            extFields?.forEach { it.validate() }
-    
             
         }
 }

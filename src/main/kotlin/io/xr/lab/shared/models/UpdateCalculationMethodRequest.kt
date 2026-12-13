@@ -16,11 +16,9 @@ import io.xr.lab.shared.models.CalculationAlgorithmType
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 更新计算方法请求（主键两键不可改；仅传字段更新）
  * @param testingStandardCode 
- * @param reportNameCode 
  * @param algorithmType 
- * @param specimenCount 
  * @param formula 
  * @param conditions 
  * @param roundingRule 
@@ -30,9 +28,7 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class UpdateCalculationMethodRequest(
     val testingStandardCode: kotlin.String? = null,
-    val reportNameCode: kotlin.String? = null,
     val algorithmType: CalculationAlgorithmType? = null,
-    val specimenCount: kotlin.Int? = null,
     val formula: kotlin.String? = null,
     val conditions: kotlin.String? = null,
     val roundingRule: kotlin.String? = null,
@@ -41,8 +37,6 @@ data class UpdateCalculationMethodRequest(
 )
 {
         fun validate() {
-            
-            
             
             
             

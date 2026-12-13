@@ -16,41 +16,46 @@ import io.xr.lab.shared.models.CalculationAlgorithmType
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param inspectionObjectCode 
- * @param inspectionParameterCode 
- * @param algorithmType 
- * @param specimenCount 
- * @param sortOrder 
- * @param createdAt 
- * @param updatedAt 
- * @param testingStandardCode 
- * @param reportNameCode 
- * @param formula 
- * @param conditions 
- * @param roundingRule 
- * @param remark 
+ * 检测对象 × 检测参数的计算方法（复合主键 inspectionObjectCode + inspectionParameterCode）
+ * @param inspectionObjectCode 检测对象 code（复合主键之一）
+ * @param inspectionParameterCode 检测参数 code（复合主键之一）
+ * @param algorithmType 算法类型
+ * @param sortOrder 排序号
+ * @param createdAt 创建时间
+ * @param updatedAt 更新时间
+ * @param testingStandardCode 检测依据标准 code（选行键之一，可空）
+ * @param formula 公式表达式（algorithmType=formula 时使用）
+ * @param conditions 适用条件（判定该计算方法是否命中的守卫表达式）
+ * @param roundingRule 修约规则（展示/判定前的数值修约口径）
+ * @param remark 备注
  */
 @Serializable
 data class CalculationMethod(
+    /* 检测对象 code（复合主键之一） */
     val inspectionObjectCode: kotlin.String,
+    /* 检测参数 code（复合主键之一） */
     val inspectionParameterCode: kotlin.String,
+    /* 算法类型 */
     val algorithmType: CalculationAlgorithmType,
-    val specimenCount: kotlin.Int,
+    /* 排序号 */
     val sortOrder: kotlin.Int,
+    /* 创建时间 */
     val createdAt: kotlin.String,
+    /* 更新时间 */
     val updatedAt: kotlin.String,
+    /* 检测依据标准 code（选行键之一，可空） */
     val testingStandardCode: kotlin.String? = null,
-    val reportNameCode: kotlin.String? = null,
+    /* 公式表达式（algorithmType=formula 时使用） */
     val formula: kotlin.String? = null,
+    /* 适用条件（判定该计算方法是否命中的守卫表达式） */
     val conditions: kotlin.String? = null,
+    /* 修约规则（展示/判定前的数值修约口径） */
     val roundingRule: kotlin.String? = null,
+    /* 备注 */
     val remark: kotlin.String? = null
 )
 {
         fun validate() {
-            
-            
             
             
             

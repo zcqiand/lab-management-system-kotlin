@@ -15,31 +15,42 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param code 
- * @param inspectionSpecialtyCode 
- * @param sourceProjectNo 
- * @param sourceProjectName 
- * @param name 
- * @param isOptionalForQualification 
- * @param isOfficial 
- * @param enabled 
- * @param sortOrder 
- * @param createdAt 
- * @param updatedAt 
+ * 检测项目（挂在专项下，来源标准原文的项目条目）
+ * @param code 项目 code（主键）
+ * @param inspectionSpecialtyCode 所属检测专项 code（逻辑 FK → inspection_specialties）
+ * @param sourceProjectNo 来源项目编号（标准原文条目号）
+ * @param sourceProjectName 来源项目名称（标准原文条目名）
+ * @param name 项目名称
+ * @param isOptionalForQualification 是否资质可选项目
+ * @param isOfficial 是否官方项目
+ * @param enabled 是否启用
+ * @param sortOrder 排序号
+ * @param createdAt 创建时间
+ * @param updatedAt 更新时间
  */
 @Serializable
 data class InspectionObject(
+    /* 项目 code（主键） */
     val code: kotlin.String,
+    /* 所属检测专项 code（逻辑 FK → inspection_specialties） */
     val inspectionSpecialtyCode: kotlin.String,
+    /* 来源项目编号（标准原文条目号） */
     val sourceProjectNo: kotlin.String,
+    /* 来源项目名称（标准原文条目名） */
     val sourceProjectName: kotlin.String,
+    /* 项目名称 */
     val name: kotlin.String,
+    /* 是否资质可选项目 */
     val isOptionalForQualification: kotlin.Boolean,
+    /* 是否官方项目 */
     val isOfficial: kotlin.Boolean,
+    /* 是否启用 */
     val enabled: kotlin.Boolean,
+    /* 排序号 */
     val sortOrder: kotlin.Int,
+    /* 创建时间 */
     val createdAt: kotlin.String,
+    /* 更新时间 */
     val updatedAt: kotlin.String
 )
 {

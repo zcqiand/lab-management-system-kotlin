@@ -11,42 +11,31 @@
 */
 package io.xr.lab.shared.models
 
-import io.xr.lab.shared.models.ExtFieldDefSource
-import io.xr.lab.shared.models.ExtFieldDefType
 
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param key 
- * @param label 
- * @param type 
- * @param required 
- * @param options 
- * @param tag 
- * @param source 
+ * 更新报告名称界面请求（仅传字段更新；code 主键不可改）
+ * @param name 
+ * @param description 
+ * @param version 
+ * @param config 
  */
 @Serializable
-data class ExtFieldDef(
-    val key: kotlin.String,
-    val label: kotlin.String,
-    val type: ExtFieldDefType,
-    val required: kotlin.Boolean? = null,
-    val options: kotlin.collections.List<kotlin.String>? = null,
-    val tag: kotlin.String? = null,
-    val source: ExtFieldDefSource? = null
+data class UpdateReportNameInterfaceRequest(
+    val name: kotlin.String? = null,
+    val description: kotlin.String? = null,
+    val version: kotlin.Int? = null,
+    val config: kotlin.collections.Map<kotlin.String, kotlinx.serialization.json.JsonElement>? = null
 )
 {
         fun validate() {
             
             
             
-            
-            options?.forEach {
+            config?.forEach { (key, value) ->
     }
     
-            
-            
         }
 }
 

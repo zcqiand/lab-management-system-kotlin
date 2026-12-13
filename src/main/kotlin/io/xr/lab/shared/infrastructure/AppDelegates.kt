@@ -13,13 +13,16 @@ package io.xr.lab.shared.infrastructure
 
 import io.ktor.util.*
 import io.xr.lab.shared.api.AuthApiDelegate
+import io.xr.lab.shared.api.CalcApiDelegate
 import io.xr.lab.shared.api.CalculationMethodsApiDelegate
 import io.xr.lab.shared.api.ContractsApiDelegate
 import io.xr.lab.shared.api.FrontendBindMetaApiDelegate
 import io.xr.lab.shared.api.InspectionCatalogApiDelegate
 import io.xr.lab.shared.api.InspectionDictionaryApiDelegate
 import io.xr.lab.shared.api.ParamInterfacesApiDelegate
+import io.xr.lab.shared.api.PrintApiDelegate
 import io.xr.lab.shared.api.ReceiptsApiDelegate
+import io.xr.lab.shared.api.ReportNameInterfacesApiDelegate
 import io.xr.lab.shared.api.ReportNamesApiDelegate
 import io.xr.lab.shared.api.SamplesApiDelegate
 import io.xr.lab.shared.api.SummaryApiDelegate
@@ -32,13 +35,16 @@ import io.xr.lab.shared.api.TestRecordsApiDelegate
  */
 data class AppDelegates(
     val authApiDelegate: AuthApiDelegate? = null,
+    val calcApiDelegate: CalcApiDelegate? = null,
     val calculationMethodsApiDelegate: CalculationMethodsApiDelegate? = null,
     val contractsApiDelegate: ContractsApiDelegate? = null,
     val frontendBindMetaApiDelegate: FrontendBindMetaApiDelegate? = null,
     val inspectionCatalogApiDelegate: InspectionCatalogApiDelegate? = null,
     val inspectionDictionaryApiDelegate: InspectionDictionaryApiDelegate? = null,
     val paramInterfacesApiDelegate: ParamInterfacesApiDelegate? = null,
+    val printApiDelegate: PrintApiDelegate? = null,
     val receiptsApiDelegate: ReceiptsApiDelegate? = null,
+    val reportNameInterfacesApiDelegate: ReportNameInterfacesApiDelegate? = null,
     val reportNamesApiDelegate: ReportNamesApiDelegate? = null,
     val samplesApiDelegate: SamplesApiDelegate? = null,
     val summaryApiDelegate: SummaryApiDelegate? = null,

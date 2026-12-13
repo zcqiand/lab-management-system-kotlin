@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 资质能力等级（项目-参数关联上标注）
 * Values: QUALIFIED,RESTRICTED
 */
 enum class QualificationLevel(val value: kotlin.String) {

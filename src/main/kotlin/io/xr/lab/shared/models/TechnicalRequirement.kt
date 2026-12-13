@@ -9,6 +9,8 @@
 * https://openapi-generator.tech
 * Do not edit the class manually.
 */
+@file:kotlinx.serialization.UseContextualSerialization(java.math.BigDecimal::class)
+
 package io.xr.lab.shared.models
 
 import io.xr.lab.shared.models.RequirementComparison
@@ -19,66 +21,88 @@ import io.xr.lab.shared.models.RequirementVerificationStatus
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
- * @param tenantId 
- * @param inspectionObjectCode 
- * @param inspectionParameterCode 
- * @param judgmentStandardCode 
- * @param valueType 
- * @param comparison 
- * @param judgmentMode 
- * @param verificationStatus 
- * @param sortOrder 
- * @param createdAt 
- * @param updatedAt 
- * @param conditions 
- * @param minValue 
- * @param maxValue 
- * @param targetValue 
- * @param expression 
- * @param unit 
- * @param clause 
- * @param sourcePage 
- * @param sourceHash 
- * @param brand 
- * @param model 
- * @param grade 
- * @param spec 
- * @param sieve 
- * @param remark 
+ * 技术要求（检测对象×参数×判定标准三元组的限值定义，复合主键）
+ * @param inspectionObjectCode 检测对象 code（复合主键之一）
+ * @param inspectionParameterCode 检测参数 code（复合主键之一）
+ * @param judgmentStandardCode 判定依据标准 code（复合主键之一）
+ * @param valueType 值类型
+ * @param comparison 判定比较符
+ * @param judgmentMode 判定模式
+ * @param verificationStatus 核验状态
+ * @param sortOrder 排序号
+ * @param createdAt 创建时间
+ * @param updatedAt 更新时间
+ * @param conditions 适用条件（条件表达式，命中才适用本要求）
+ * @param minValue 限值下界（numeric/range 用；小数精度见 DB 列定义）
+ * @param maxValue 限值上界（numeric/range 用）
+ * @param targetValue 目标值（string 型要求的目标文案）
+ * @param expression 求值表达式（formula 型）
+ * @param unit 计量单位
+ * @param clause 标准原文条款号（溯源）
+ * @param sourcePage 标准原文出处页码（溯源）
+ * @param sourceHash 来源语料哈希（导入版本比对）
+ * @param brand 适用品牌（逻辑引用 M04 品牌码表；空=不限）
+ * @param model 适用型号（逻辑引用 M04 型号码表；空=不限）
+ * @param grade 适用等级（逻辑引用 M04 等级码表；空=不限）
+ * @param spec 适用规格（逻辑引用 M04 规格码表；空=不限）
+ * @param sieve 筛孔/筛径等附加维度（如砂筛析）
+ * @param remark 备注
  */
 @Serializable
 data class TechnicalRequirement(
-    val tenantId: kotlin.String,
+    /* 检测对象 code（复合主键之一） */
     val inspectionObjectCode: kotlin.String,
+    /* 检测参数 code（复合主键之一） */
     val inspectionParameterCode: kotlin.String,
+    /* 判定依据标准 code（复合主键之一） */
     val judgmentStandardCode: kotlin.String,
+    /* 值类型 */
     val valueType: RequirementValueType,
+    /* 判定比较符 */
     val comparison: RequirementComparison,
+    /* 判定模式 */
     val judgmentMode: RequirementJudgmentMode,
+    /* 核验状态 */
     val verificationStatus: RequirementVerificationStatus,
+    /* 排序号 */
     val sortOrder: kotlin.Int,
+    /* 创建时间 */
     val createdAt: kotlin.String,
+    /* 更新时间 */
     val updatedAt: kotlin.String,
+    /* 适用条件（条件表达式，命中才适用本要求） */
     val conditions: kotlin.String? = null,
-    val minValue: kotlin.Int? = null,
-    val maxValue: kotlin.Int? = null,
+    /* 限值下界（numeric/range 用；小数精度见 DB 列定义） */
+    val minValue: java.math.BigDecimal? = null,
+    /* 限值上界（numeric/range 用） */
+    val maxValue: java.math.BigDecimal? = null,
+    /* 目标值（string 型要求的目标文案） */
     val targetValue: kotlin.String? = null,
+    /* 求值表达式（formula 型） */
     val expression: kotlin.String? = null,
+    /* 计量单位 */
     val unit: kotlin.String? = null,
+    /* 标准原文条款号（溯源） */
     val clause: kotlin.String? = null,
+    /* 标准原文出处页码（溯源） */
     val sourcePage: kotlin.Int? = null,
+    /* 来源语料哈希（导入版本比对） */
     val sourceHash: kotlin.String? = null,
+    /* 适用品牌（逻辑引用 M04 品牌码表；空=不限） */
     val brand: kotlin.String? = null,
+    /* 适用型号（逻辑引用 M04 型号码表；空=不限） */
     val model: kotlin.String? = null,
+    /* 适用等级（逻辑引用 M04 等级码表；空=不限） */
     val grade: kotlin.String? = null,
+    /* 适用规格（逻辑引用 M04 规格码表；空=不限） */
     val spec: kotlin.String? = null,
+    /* 筛孔/筛径等附加维度（如砂筛析） */
     val sieve: kotlin.String? = null,
+    /* 备注 */
     val remark: kotlin.String? = null
 )
 {
         fun validate() {
-            
             
             
             

@@ -15,7 +15,7 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 四码表通用更新请求（仅传字段更新；code 主键不可改）
  * @param inspectionObjectCode 
  * @param name 
  * @param remark 

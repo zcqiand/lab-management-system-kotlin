@@ -15,7 +15,7 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 创建检测专项请求（字段语义同 InspectionSpecialty 实体）
  * @param code 
  * @param officialNo 
  * @param name 

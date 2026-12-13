@@ -11,18 +11,16 @@
 */
 package io.xr.lab.shared.models
 
-import io.xr.lab.shared.models.ExtFieldDef
 
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 创建报告名称请求（字段语义同 InspectionReportName 实体）
  * @param code 
  * @param name 
  * @param fullName 
  * @param templatePath 
  * @param summaryName 
- * @param extFields 
  * @param description 
  * @param sortOrder 
  */
@@ -33,7 +31,6 @@ data class CreateInspectionReportNameRequest(
     val fullName: kotlin.String? = null,
     val templatePath: kotlin.String? = null,
     val summaryName: kotlin.String? = null,
-    val extFields: kotlin.collections.List<ExtFieldDef>? = null,
     val description: kotlin.String? = null,
     val sortOrder: kotlin.Int? = null
 )
@@ -44,8 +41,6 @@ data class CreateInspectionReportNameRequest(
             
             
             
-            extFields?.forEach { it.validate() }
-    
             
             
         }

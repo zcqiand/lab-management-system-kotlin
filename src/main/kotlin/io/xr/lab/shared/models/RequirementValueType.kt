@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 技术要求值类型
 * Values: numeric,string,range,formula,manual
 */
 enum class RequirementValueType(val value: kotlin.String) {

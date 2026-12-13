@@ -15,7 +15,7 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 更新样品请求（仅传字段更新，未传字段保持不变）
  * @param receiptId 
  * @param sampleCode 
  * @param sampleName 
@@ -31,8 +31,6 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  * @param supplyUnit 
  * @param arrivalDate 
  * @param samplingDate 
- * @param curingCondition 
- * @param age 
  * @param ext 
  * @param remark 
  */
@@ -53,15 +51,11 @@ data class UpdateSampleRequest(
     val supplyUnit: kotlin.String? = null,
     val arrivalDate: kotlin.String? = null,
     val samplingDate: kotlin.String? = null,
-    val curingCondition: kotlin.String? = null,
-    val age: kotlin.String? = null,
     val ext: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     val remark: kotlin.String? = null
 )
 {
         fun validate() {
-            
-            
             
             
             

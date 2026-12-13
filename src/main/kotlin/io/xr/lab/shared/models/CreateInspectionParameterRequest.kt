@@ -16,13 +16,9 @@ import io.xr.lab.shared.models.InspectionParameterSourceType
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 创建检测参数请求（字段语义同 InspectionParameter 实体）
  * @param code 
  * @param name 
- * @param rawName 
- * @param canonicalName 
- * @param methodText 
- * @param aliases 
  * @param unit 
  * @param sourceType 
  * @param sortOrder 
@@ -31,10 +27,6 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 data class CreateInspectionParameterRequest(
     val code: kotlin.String,
     val name: kotlin.String,
-    val rawName: kotlin.String,
-    val canonicalName: kotlin.String,
-    val methodText: kotlin.String? = null,
-    val aliases: kotlin.collections.List<kotlin.String>? = null,
     val unit: kotlin.String? = null,
     val sourceType: InspectionParameterSourceType? = null,
     val sortOrder: kotlin.Int? = null
@@ -43,12 +35,6 @@ data class CreateInspectionParameterRequest(
         fun validate() {
             
             
-            
-            
-            
-            aliases?.forEach {
-    }
-    
             
             
             

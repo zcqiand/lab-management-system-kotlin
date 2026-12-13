@@ -16,13 +16,11 @@ import io.xr.lab.shared.models.CalculationAlgorithmType
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 创建计算方法请求（复合主键两键必填；algorithmType 缺省由服务端定）
  * @param inspectionObjectCode 
  * @param inspectionParameterCode 
  * @param testingStandardCode 
- * @param reportNameCode 
  * @param algorithmType 
- * @param specimenCount 
  * @param formula 
  * @param conditions 
  * @param roundingRule 
@@ -34,9 +32,7 @@ data class CreateCalculationMethodRequest(
     val inspectionObjectCode: kotlin.String,
     val inspectionParameterCode: kotlin.String,
     val testingStandardCode: kotlin.String? = null,
-    val reportNameCode: kotlin.String? = null,
     val algorithmType: CalculationAlgorithmType? = null,
-    val specimenCount: kotlin.Int? = null,
     val formula: kotlin.String? = null,
     val conditions: kotlin.String? = null,
     val roundingRule: kotlin.String? = null,
@@ -45,8 +41,6 @@ data class CreateCalculationMethodRequest(
 )
 {
         fun validate() {
-            
-            
             
             
             

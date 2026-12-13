@@ -15,27 +15,21 @@ package io.xr.lab.shared.models
 import kotlinx.serialization.Serializable
 import io.xr.lab.shared.infrastructure.BadParameterException
 /**
- * 
+ * 更新参数界面请求（仅传字段更新；code 主键不可改）
  * @param name 
- * @param componentPath 
  * @param description 
- * @param isOfficial 
- * @param sortOrder 
+ * @param version 
  * @param config 
  */
 @Serializable
 data class UpdateParamInterfaceRequest(
     val name: kotlin.String? = null,
-    val componentPath: kotlin.String? = null,
     val description: kotlin.String? = null,
-    val isOfficial: kotlin.Boolean? = null,
-    val sortOrder: kotlin.Int? = null,
+    val version: kotlin.Int? = null,
     val config: kotlin.collections.Map<kotlin.String, kotlinx.serialization.json.JsonElement>? = null
 )
 {
         fun validate() {
-            
-            
             
             
             

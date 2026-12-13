@@ -13,7 +13,7 @@ package io.xr.lab.shared.models
 
 
 /**
-* 
+* 判定比较符
 * Values: Underscore,Underscore2,Equal,range,eq
 */
 enum class RequirementComparison(val value: kotlin.String) {

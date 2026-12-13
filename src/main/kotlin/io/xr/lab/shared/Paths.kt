@@ -83,6 +83,18 @@ object Paths {
 
     /**
      * 
+     * @param calcEvaluateRequest  
+     */
+    @Resource("/api/calc/evaluate") class calcEvaluateCalc()
+
+    /**
+     * 
+     * @param recordId  
+     */
+    @Resource("/api/calc/records/{recordId}") class calcGetCalcRecord(val recordId: kotlin.String)
+
+    /**
+     * 
      * @param createCalculationMethodRequest  
      */
     @Resource("/api/calculation-methods") class calculationMethodsCreateCalculationMethod()
@@ -507,6 +519,23 @@ object Paths {
 
     /**
      * 
+     * @param code  
+     */
+    @Resource("/api/print/templates/{code}/schema") class printGetPrintTemplateSchema(val code: kotlin.String)
+
+    /**
+     * 
+     */
+    @Resource("/api/print/templates") class printListPrintTemplates
+
+    /**
+     * 
+     * @param printRenderRequest  
+     */
+    @Resource("/api/print/render") class printRenderPrint()
+
+    /**
+     * 
      * @param flowActionRequest  
      */
     @Resource("/api/receipts/approve/act") class receiptsActFlowApprove()
@@ -595,6 +624,58 @@ object Paths {
      * @param updateSampleReceiptRequest  
      */
     @Resource("/api/receipts/{id}") class receiptsUpdateReceipt(val id: kotlin.String)
+
+    /**
+     * 
+     * @param createReportNameInterfaceRequest  
+     */
+    @Resource("/api/report-name-interfaces") class reportNameInterfacesCreateReportNameInterface()
+
+    /**
+     * 
+     * @param code  
+     */
+    @Resource("/api/report-name-interfaces/{code}") class reportNameInterfacesDeleteReportNameInterface(val code: kotlin.String)
+
+    /**
+     * 
+     * @param code  
+     */
+    @Resource("/api/report-name-interfaces/{code}") class reportNameInterfacesGetReportNameInterface(val code: kotlin.String)
+
+    /**
+     * 
+     * @param reportNameInterfaceLink  
+     */
+    @Resource("/api/report-name-interfaces/links") class reportNameInterfacesLinkReportNameInterface()
+
+    /**
+     * 
+     * @param reportNameCode  (optional)
+     * @param reportNameInterfaceCode  (optional)
+     */
+    @Resource("/api/report-name-interfaces/links") class reportNameInterfacesListReportNameInterfaceLinks(val reportNameCode: kotlin.String? = null, val reportNameInterfaceCode: kotlin.String? = null)
+
+    /**
+     * 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+     * @param page  (optional)
+     * @param pageSize  (optional)
+     * @param keyword  (optional)
+     */
+    @Resource("/api/report-name-interfaces") class reportNameInterfacesListReportNameInterfaces(val page: kotlin.Int? = null, val pageSize: kotlin.Int? = null, val keyword: kotlin.String? = null)
+
+    /**
+     * 
+     * @param reportNameInterfacesUnlinkReportNameInterfaceRequest  
+     */
+    @Resource("/api/report-name-interfaces/links") class reportNameInterfacesUnlinkReportNameInterface()
+
+    /**
+     * 
+     * @param code  
+     * @param updateReportNameInterfaceRequest  
+     */
+    @Resource("/api/report-name-interfaces/{code}") class reportNameInterfacesUpdateReportNameInterface(val code: kotlin.String)
 
     /**
      * 
