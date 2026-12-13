@@ -39,11 +39,13 @@ import io.xr.lab.impl.UnauthorizedClientError
 import io.xr.lab.shared.api.AuthApi
 import io.xr.lab.shared.infrastructure.AppDelegates
 import io.xr.lab.shared.infrastructure.BadParameterException
+import io.xr.lab.shared.infrastructure.BigDecimalJsonSupport
 import io.xr.lab.shared.infrastructure.delegates
 import io.xr.lab.shared.models.ErrorResponse
 import io.xr.lab.shared.models.MenuNode
 import io.xr.lab.shared.models.MyTenant
 import java.net.URI
+import kotlinx.serialization.json.Json
 
 /**
  * 组合根：基础件装配 + delegates 挂载（ADR-0047）。测试注入 fake 客户端（mock-friendly 无网）；未挂载的 9 个 API 走接口默认
@@ -59,7 +61,9 @@ fun Application.harnessModule(
   val menuCache = SnapshotCache.create<List<MenuNode>>()
   val membershipCache = SnapshotCache.create<List<MyTenant>>()
 
-  install(ContentNegotiation) { json() }
+  // decimal 支撑件注线（2026-12-13 techreq decimal 契约批，queue 件 2 lab-kotlin，镜像 android）：
+  // 生成区 BigDecimal 字段经文件级 UseContextualSerialization 兜底到本 module 的 contextual serializer
+  install(ContentNegotiation) { json(Json { serializersModule = BigDecimalJsonSupport.module }) }
   // 生成区 AuthApi 用 typed routing（post<Paths.…>），必须装 Resources 插件
   // （saas Phase 3 教训：缺它 = MissingApplicationPluginException 500）
   install(Resources)

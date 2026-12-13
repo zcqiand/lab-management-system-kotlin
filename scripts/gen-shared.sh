@@ -67,11 +67,37 @@ rm -rf "$SHARED_PKG"
 # 覆写模板已用 @SerialName 保 wire 值，此处补名对齐 java generator 的 EMPTY 惯例
 # （java 端对空/保留字即落 EMPTY）。对 generator 新输出跑，天然幂等。
 find "$GEN_SHARED" -name '*.kt' -exec sed -i -E 's/^    \(""\)([,;]?)$/    EMPTY("")\1/' {} +
+# decimal（BigDecimal）支撑件注线（2026-12-13 techreq decimal 契约批，queue 件 2 lab-kotlin，
+# 镜像 android 正典 scripts/gen-shared-support/BigDecimalJsonSupport.kt 三件套移植）：
+# kotlin-server/ktor 生成面对 tsp decimal 落裸 `val x: java.math.BigDecimal?`（无 @Contextual，
+# 与 client 生成器不同）——序列化插件编译期即红「Serializer was not found for type 'BigDecimal?'」
+# （TechnicalRequirement 三件 6 处实锤）。本后处理给含 BigDecimal 的生成文件加文件级
+# @file:UseContextualSerialization（context serializer 兜底，编译面闭合）；运行期 serializer 由
+# BigDecimalJsonSupport.module 提供（组合根 Application.kt ContentNegotiation json 注线，
+# 手写面同批接线；支撑件本体单源在 scripts/gen-shared-support/，本脚本复制落位）。
+# 用 python 不用 sed——Git Bash sed 不展开替换串里的 \n（android 仓 2026-10-19 实证）。
+find "$GEN_SHARED" -name '*.kt' -print0 | python -c '
+import re, sys
+for path in sys.stdin.buffer.read().split(b"\0"):
+    if not path:
+        continue
+    p = path.decode("utf-8")
+    with open(p, encoding="utf-8") as f:
+        text = f.read()
+    if "java.math.BigDecimal" in text and "UseContextualSerialization" not in text:
+        text = re.sub(r"^(package .*)$",
+                      "@file:kotlinx.serialization.UseContextualSerialization(java.math.BigDecimal::class)\n\n\\1",
+                      text, count=1, flags=re.M)
+        with open(p, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+'
 mkdir -p "$SHARED_PKG"
 cp -r "$GEN_SHARED/api" "$SHARED_PKG/api"
 cp -r "$GEN_SHARED/models" "$SHARED_PKG/models"
 cp "$GEN_SHARED/Paths.kt" "$SHARED_PKG/Paths.kt"
 cp -r "$GEN_SHARED/infrastructure" "$SHARED_PKG/infrastructure"
+# decimal 支撑件落位（单源模板 scripts/gen-shared-support/BigDecimalJsonSupport.kt → 生成区 infrastructure/）
+cp "scripts/gen-shared-support/BigDecimalJsonSupport.kt" "$SHARED_PKG/infrastructure/"
 mkdir -p "$DOCS_PKG"
 cp "$SHARED_DIR/generated/openapi/openapi.yaml" "$DOCS_PKG/openapi.yaml"
 rm -rf .openapi-tmp
