@@ -11,6 +11,8 @@
 
 ## [Unreleased]
 
+- feat(contract)!: **M06/M04 接口面摘除——检测能力/基础数据全域收敛 rules 仓**（REQ-2026-044 批②，ADR-0061 2026-12-13 人裁）：本仓为纯生成面摘除——gen-shared.sh 重生成摘 16 组 `api/*{Api,Delegate}.kt`（Calc/CalculationMethods/InspectionCatalog/InspectionDictionary/ParamInterfaces/ReportNameInterfaces/ReportNames/TechnicalRequirements × Api+Delegate）+ `shared/models/` 域模型 ~70 件 + `Paths.kt` 域常量 + AppDelegates/Delegates 装配收缩 + openapi.yaml 镜像；`entity/Inspection*Table.kt` 20 张 DB-First 脚手架表摘除（git rm；ContractsTable/SampleReceiptsTable/SamplesTable/TestRecordsTable 四张保留，inspection_specialty_code 列照 DB 实况留壳）。本仓仅 Auth 实装，无 M06/M04 impl/测试可摘；**镜像树本无 M06/M04 行（auth-only 登记），descope 提案 N/A**（对照 fastapi 17 行/rails 72 行镜像）。clean 编译+测试 50/50 绿（AuthNativeLogin 11/AuthRefresh 6/AuthSession 12/AuthSso 5/DocSurface 4/FnAnnotationSmoke 1/HarnessModule 2/Infra 4/JwtVerifyMatrix 4/OutboundTimeout 1），门 L0-L5 exit 0。兄弟仓同步清单：laravel/go/django 同批照单回放（同批推进中）。
+
 - fix(kotlin): 移植 BigDecimalJsonSupport 支撑件三件套（2026-12-13，queue 件 2 lab-kotlin，
   镜像 android 正典）——gen-shared-support 单源模板 + gen-shared.sh 后处理（含 BigDecimal
   生成文件加 @file:UseContextualSerialization + 支撑件复制落位 infrastructure/）+ 组合根

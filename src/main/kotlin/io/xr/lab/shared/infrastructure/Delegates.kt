@@ -16,20 +16,12 @@ import io.ktor.server.routing.*
 import io.ktor.util.*
 import kotlin.reflect.KProperty
 import io.xr.lab.shared.api.AuthApiDelegate
-import io.xr.lab.shared.api.CalcApiDelegate
-import io.xr.lab.shared.api.CalculationMethodsApiDelegate
 import io.xr.lab.shared.api.ContractsApiDelegate
 import io.xr.lab.shared.api.FrontendBindMetaApiDelegate
-import io.xr.lab.shared.api.InspectionCatalogApiDelegate
-import io.xr.lab.shared.api.InspectionDictionaryApiDelegate
-import io.xr.lab.shared.api.ParamInterfacesApiDelegate
 import io.xr.lab.shared.api.PrintApiDelegate
 import io.xr.lab.shared.api.ReceiptsApiDelegate
-import io.xr.lab.shared.api.ReportNameInterfacesApiDelegate
-import io.xr.lab.shared.api.ReportNamesApiDelegate
 import io.xr.lab.shared.api.SamplesApiDelegate
 import io.xr.lab.shared.api.SummaryApiDelegate
-import io.xr.lab.shared.api.TechnicalRequirementsApiDelegate
 import io.xr.lab.shared.api.TestRecordsApiDelegate
 
 /**
@@ -61,20 +53,12 @@ value class DelegateProvider(val call: RoutingCall) {
 
         return when (T::class) {
             AuthApiDelegate::class ->  appDelegates?.authApiDelegate as? T
-            CalcApiDelegate::class ->  appDelegates?.calcApiDelegate as? T
-            CalculationMethodsApiDelegate::class ->  appDelegates?.calculationMethodsApiDelegate as? T
             ContractsApiDelegate::class ->  appDelegates?.contractsApiDelegate as? T
             FrontendBindMetaApiDelegate::class ->  appDelegates?.frontendBindMetaApiDelegate as? T
-            InspectionCatalogApiDelegate::class ->  appDelegates?.inspectionCatalogApiDelegate as? T
-            InspectionDictionaryApiDelegate::class ->  appDelegates?.inspectionDictionaryApiDelegate as? T
-            ParamInterfacesApiDelegate::class ->  appDelegates?.paramInterfacesApiDelegate as? T
             PrintApiDelegate::class ->  appDelegates?.printApiDelegate as? T
             ReceiptsApiDelegate::class ->  appDelegates?.receiptsApiDelegate as? T
-            ReportNameInterfacesApiDelegate::class ->  appDelegates?.reportNameInterfacesApiDelegate as? T
-            ReportNamesApiDelegate::class ->  appDelegates?.reportNamesApiDelegate as? T
             SamplesApiDelegate::class ->  appDelegates?.samplesApiDelegate as? T
             SummaryApiDelegate::class ->  appDelegates?.summaryApiDelegate as? T
-            TechnicalRequirementsApiDelegate::class ->  appDelegates?.technicalRequirementsApiDelegate as? T
             TestRecordsApiDelegate::class ->  appDelegates?.testRecordsApiDelegate as? T
             
             else -> null
