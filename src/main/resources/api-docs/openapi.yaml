@@ -3,14 +3,14 @@ info:
   title: (title)
   version: 0.0.0
 tags:
-  - name: frontend-bind-meta
-  - name: auth
-  - name: contracts
-  - name: receipts
-  - name: samples
-  - name: test-records
-  - name: summary
-  - name: print
+- name: frontend-bind-meta
+- name: auth
+- name: contracts
+- name: receipts
+- name: samples
+- name: test-records
+- name: summary
+- name: print
 paths:
   /api/_frontend-bind/snapshot:
     get:
@@ -24,7 +24,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FrontendBindMeta.FrontendBindSnapshot'
       tags:
-        - frontend-bind-meta
+      - frontend-bind-meta
   /api/auth/login:
     post:
       operationId: Auth_login
@@ -43,7 +43,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - auth
+      - auth
       requestBody:
         required: true
         content:
@@ -64,7 +64,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - auth
+      - auth
       requestBody:
         required: true
         content:
@@ -75,7 +75,7 @@ paths:
                 token:
                   type: string
               required:
-                - token
+              - token
   /api/auth/me:
     get:
       operationId: Auth_getCurrentUser
@@ -94,7 +94,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - auth
+      - auth
   /api/auth/menus:
     get:
       operationId: Auth_getMenus
@@ -115,7 +115,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - auth
+      - auth
   /api/auth/native-login:
     post:
       operationId: Auth_nativeLogin
@@ -134,7 +134,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - auth
+      - auth
       requestBody:
         required: true
         content:
@@ -159,7 +159,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - auth
+      - auth
   /api/auth/refresh:
     post:
       operationId: Auth_refresh
@@ -178,7 +178,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - auth
+      - auth
       requestBody:
         required: true
         content:
@@ -188,38 +188,32 @@ paths:
   /api/auth/sso/authorize:
     get:
       operationId: Auth_ssoAuthorize
-      description: |2-
-          SSO 跳转端点（RFC 6749 §4.1.1 授权码流）。返回跳板 URL 而非 302：客户端取
-          authorizeUrl 做 top-level navigation。
-
-          state 由前端生成并原样透传，回跳时前端比对，防 CSRF；redirect_uri 须在后端
-          白名单内（https 域名之外，原生客户端允许自定义 scheme），白名单配置随部署
-          env，不入契约；client_secret 仅后端持有，不出现在本契约。
+      description: "  SSO 跳转端点（RFC 6749 §4.1.1 授权码流）。返回跳板 URL 而非 302：客户端取\n  authorizeUrl 做 top-level navigation。\n\n  state 由前端生成并原样透传，回跳时前端比对，防 CSRF；redirect_uri 须在后端\n  白名单内（https 域名之外，原生客户端允许自定义 scheme），白名单配置随部署\n  env，不入契约；client_secret 仅后端持有，不出现在本契约。"
       parameters:
-        - name: response_type
-          in: query
-          required: true
-          schema:
-            $ref: '#/components/schemas/OAuthResponseType'
-          explode: false
-        - name: client_id
-          in: query
-          required: true
-          schema:
-            type: string
-          explode: false
-        - name: redirect_uri
-          in: query
-          required: true
-          schema:
-            type: string
-          explode: false
-        - name: state
-          in: query
-          required: true
-          schema:
-            type: string
-          explode: false
+      - name: response_type
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/OAuthResponseType'
+        explode: false
+      - name: client_id
+        in: query
+        required: true
+        schema:
+          type: string
+        explode: false
+      - name: redirect_uri
+        in: query
+        required: true
+        schema:
+          type: string
+        explode: false
+      - name: state
+        in: query
+        required: true
+        schema:
+          type: string
+        explode: false
       responses:
         '200':
           description: The request has succeeded.
@@ -234,7 +228,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - auth
+      - auth
   /api/auth/sso/callback:
     post:
       operationId: Auth_ssoCallback
@@ -253,7 +247,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - auth
+      - auth
       requestBody:
         required: true
         content:
@@ -278,7 +272,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - auth
+      - auth
       requestBody:
         required: true
         content:
@@ -290,32 +284,32 @@ paths:
       operationId: Contracts_listContracts
       description: 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-          explode: false
-        - name: pageSize
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-          explode: false
-        - name: keyword
-          in: query
-          required: false
-          schema:
-            type: string
-          explode: false
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/ContractStatus'
-          explode: false
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: pageSize
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+        explode: false
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/ContractStatus'
+        explode: false
       responses:
         '200':
           description: The request has succeeded.
@@ -324,10 +318,10 @@ paths:
               schema:
                 type: object
                 required:
-                  - items
-                  - page
-                  - pageSize
-                  - total
+                - items
+                - page
+                - pageSize
+                - total
                 properties:
                   items:
                     type: array
@@ -354,7 +348,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - contracts
+      - contracts
     post:
       operationId: Contracts_createContract
       parameters: []
@@ -372,7 +366,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - contracts
+      - contracts
       requestBody:
         required: true
         content:
@@ -383,11 +377,11 @@ paths:
     get:
       operationId: Contracts_getContract
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -402,15 +396,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - contracts
+      - contracts
     put:
       operationId: Contracts_updateContract
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -425,7 +419,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - contracts
+      - contracts
       requestBody:
         required: true
         content:
@@ -435,11 +429,11 @@ paths:
     delete:
       operationId: Contracts_deleteContract
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '204':
           description: 'There is no content to send for this request, but the headers may be useful. '
@@ -450,7 +444,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - contracts
+      - contracts
   /api/print/render:
     post:
       operationId: Print_renderPrint
@@ -488,7 +482,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PrintTemplateNotFoundError'
       tags:
-        - print
+      - print
       requestBody:
         required: true
         content:
@@ -521,16 +515,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/PrintForbiddenError'
       tags:
-        - print
+      - print
   /api/print/templates/{code}/schema:
     get:
       operationId: Print_getPrintTemplateSchema
       parameters:
-        - name: code
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -557,50 +551,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/PrintTemplateNotFoundError'
       tags:
-        - print
+      - print
   /api/receipts:
     get:
       operationId: Receipts_listReceipts
       description: 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-          explode: false
-        - name: pageSize
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-          explode: false
-        - name: keyword
-          in: query
-          required: false
-          schema:
-            type: string
-          explode: false
-        - name: contractId
-          in: query
-          required: false
-          schema:
-            type: string
-          explode: false
-        - name: flowStatus
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/FlowStatus'
-          explode: false
-        - name: filter
-          in: query
-          required: false
-          schema:
-            type: string
-          explode: false
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: pageSize
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+        explode: false
+      - name: contractId
+        in: query
+        required: false
+        schema:
+          type: string
+        explode: false
+      - name: flowStatus
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/FlowStatus'
+        explode: false
+      - name: filter
+        in: query
+        required: false
+        schema:
+          type: string
+        explode: false
       responses:
         '200':
           description: The request has succeeded.
@@ -609,10 +603,10 @@ paths:
               schema:
                 type: object
                 required:
-                  - items
-                  - page
-                  - pageSize
-                  - total
+                - items
+                - page
+                - pageSize
+                - total
                 properties:
                   items:
                     type: array
@@ -639,7 +633,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
     post:
       operationId: Receipts_createReceipt
       parameters: []
@@ -657,7 +651,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
       requestBody:
         required: true
         content:
@@ -684,7 +678,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
       requestBody:
         required: true
         content:
@@ -711,7 +705,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
       requestBody:
         required: true
         content:
@@ -738,7 +732,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
       requestBody:
         required: true
         content:
@@ -765,7 +759,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
       requestBody:
         required: true
         content:
@@ -792,7 +786,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
       requestBody:
         required: true
         content:
@@ -820,7 +814,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
       requestBody:
         required: true
         content:
@@ -847,7 +841,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
       requestBody:
         required: true
         content:
@@ -858,11 +852,11 @@ paths:
     get:
       operationId: Receipts_getReceipt
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -877,15 +871,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
     put:
       operationId: Receipts_updateReceipt
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -900,7 +894,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
       requestBody:
         required: true
         content:
@@ -910,11 +904,11 @@ paths:
     delete:
       operationId: Receipts_deleteReceipt
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '204':
           description: 'There is no content to send for this request, but the headers may be useful. '
@@ -925,16 +919,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
   /api/receipts/{id}/history:
     get:
       operationId: Receipts_getReceiptHistory
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -951,16 +945,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
   /api/receipts/{id}/task:
     put:
       operationId: Receipts_assignTask
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -975,7 +969,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - receipts
+      - receipts
       requestBody:
         required: true
         content:
@@ -987,32 +981,32 @@ paths:
       operationId: Samples_listSamples
       description: 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-          explode: false
-        - name: pageSize
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-          explode: false
-        - name: receiptId
-          in: query
-          required: false
-          schema:
-            type: string
-          explode: false
-        - name: keyword
-          in: query
-          required: false
-          schema:
-            type: string
-          explode: false
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: pageSize
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: receiptId
+        in: query
+        required: false
+        schema:
+          type: string
+        explode: false
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+        explode: false
       responses:
         '200':
           description: The request has succeeded.
@@ -1021,10 +1015,10 @@ paths:
               schema:
                 type: object
                 required:
-                  - items
-                  - page
-                  - pageSize
-                  - total
+                - items
+                - page
+                - pageSize
+                - total
                 properties:
                   items:
                     type: array
@@ -1051,7 +1045,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - samples
+      - samples
     post:
       operationId: Samples_createSample
       parameters: []
@@ -1069,7 +1063,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - samples
+      - samples
       requestBody:
         required: true
         content:
@@ -1080,11 +1074,11 @@ paths:
     get:
       operationId: Samples_getSample
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -1099,15 +1093,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - samples
+      - samples
     put:
       operationId: Samples_updateSample
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -1122,7 +1116,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - samples
+      - samples
       requestBody:
         required: true
         content:
@@ -1132,11 +1126,11 @@ paths:
     delete:
       operationId: Samples_deleteSample
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '204':
           description: 'There is no content to send for this request, but the headers may be useful. '
@@ -1147,16 +1141,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - samples
+      - samples
   /api/samples/{id}/ext:
     put:
       operationId: Samples_updateSampleExt
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -1171,7 +1165,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - samples
+      - samples
       requestBody:
         required: true
         content:
@@ -1182,24 +1176,24 @@ paths:
     get:
       operationId: Summary_getReportSummary
       parameters:
-        - name: categoryCode
-          in: query
-          required: false
-          schema:
-            type: string
-          explode: false
-        - name: dateFrom
-          in: query
-          required: false
-          schema:
-            type: string
-          explode: false
-        - name: dateTo
-          in: query
-          required: false
-          schema:
-            type: string
-          explode: false
+      - name: categoryCode
+        in: query
+        required: false
+        schema:
+          type: string
+        explode: false
+      - name: dateFrom
+        in: query
+        required: false
+        schema:
+          type: string
+        explode: false
+      - name: dateTo
+        in: query
+        required: false
+        schema:
+          type: string
+        explode: false
       responses:
         '200':
           description: The request has succeeded.
@@ -1214,7 +1208,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - summary
+      - summary
   /api/summary/stats:
     get:
       operationId: Summary_getDashboardStats
@@ -1233,38 +1227,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - summary
+      - summary
   /api/test-records:
     get:
       operationId: TestRecords_listTestRecords
       description: 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-          explode: false
-        - name: pageSize
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-          explode: false
-        - name: sampleId
-          in: query
-          required: false
-          schema:
-            type: string
-          explode: false
-        - name: parameterCode
-          in: query
-          required: false
-          schema:
-            type: string
-          explode: false
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: pageSize
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+        explode: false
+      - name: sampleId
+        in: query
+        required: false
+        schema:
+          type: string
+        explode: false
+      - name: parameterCode
+        in: query
+        required: false
+        schema:
+          type: string
+        explode: false
       responses:
         '200':
           description: The request has succeeded.
@@ -1273,10 +1267,10 @@ paths:
               schema:
                 type: object
                 required:
-                  - items
-                  - page
-                  - pageSize
-                  - total
+                - items
+                - page
+                - pageSize
+                - total
                 properties:
                   items:
                     type: array
@@ -1303,7 +1297,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - test-records
+      - test-records
     post:
       operationId: TestRecords_createTestRecord
       parameters: []
@@ -1321,7 +1315,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - test-records
+      - test-records
       requestBody:
         required: true
         content:
@@ -1332,11 +1326,11 @@ paths:
     get:
       operationId: TestRecords_getTestRecord
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -1351,15 +1345,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - test-records
+      - test-records
     put:
       operationId: TestRecords_updateTestRecord
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -1374,7 +1368,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - test-records
+      - test-records
       requestBody:
         required: true
         content:
@@ -1384,11 +1378,11 @@ paths:
     delete:
       operationId: TestRecords_deleteTestRecord
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '204':
           description: 'There is no content to send for this request, but the headers may be useful. '
@@ -1399,16 +1393,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - test-records
+      - test-records
   /api/test-records/{id}/verdict:
     patch:
       operationId: TestRecords_setVerdict
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: The request has succeeded.
@@ -1423,7 +1417,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       tags:
-        - test-records
+      - test-records
       requestBody:
         required: true
         content:
@@ -1434,7 +1428,7 @@ paths:
                 verdict:
                   type: string
               required:
-                - verdict
+              - verdict
 components:
   schemas:
     AssignTaskRequest:
@@ -1453,26 +1447,26 @@ components:
     AuthContext:
       type: object
       required:
-        - state
+      - state
       properties:
         state:
           allOf:
-            - $ref: '#/components/schemas/AuthState'
+          - $ref: '#/components/schemas/AuthState'
           description: 当前 auth 状态
       description: AuthContext 数据契约。方法(login/logout/refresh/switchTenant/hasPermission/onChange)由消费方实现,TS 签名见 .state/decision-log.md §2.2
     AuthHeaderKind:
       type: string
       enum:
-        - Authorization
-        - X-Auth-Token
+      - Authorization
+      - X-Auth-Token
       description: 已废弃 (ADR-0014)
     AuthState:
       type: object
       oneOf:
-        - $ref: '#/components/schemas/AuthStateIdle'
-        - $ref: '#/components/schemas/AuthStateAnonymous'
-        - $ref: '#/components/schemas/AuthStateAwaiting_tenant'
-        - $ref: '#/components/schemas/AuthStateAuthenticated'
+      - $ref: '#/components/schemas/AuthStateIdle'
+      - $ref: '#/components/schemas/AuthStateAnonymous'
+      - $ref: '#/components/schemas/AuthStateAwaiting_tenant'
+      - $ref: '#/components/schemas/AuthStateAuthenticated'
       discriminator:
         propertyName: kind
         mapping:
@@ -1484,39 +1478,39 @@ components:
     AuthStateAnonymous:
       type: object
       required:
-        - kind
-        - value
+      - kind
+      - value
       properties:
         kind:
           type: string
           enum:
-            - anonymous
+          - anonymous
         value:
           type: object
           properties:
             kind:
               type: string
               enum:
-                - anonymous
+              - anonymous
           required:
-            - kind
+          - kind
     AuthStateAuthenticated:
       type: object
       required:
-        - kind
-        - value
+      - kind
+      - value
       properties:
         kind:
           type: string
           enum:
-            - authenticated
+          - authenticated
         value:
           type: object
           properties:
             kind:
               type: string
               enum:
-                - authenticated
+              - authenticated
             user:
               $ref: '#/components/schemas/CurrentUser'
             tenant:
@@ -1530,28 +1524,28 @@ components:
               format: int64
               description: unix ms
           required:
-            - kind
-            - user
-            - tenant
-            - permissions
-            - tokenExpiresAt
+          - kind
+          - user
+          - tenant
+          - permissions
+          - tokenExpiresAt
     AuthStateAwaiting_tenant:
       type: object
       required:
-        - kind
-        - value
+      - kind
+      - value
       properties:
         kind:
           type: string
           enum:
-            - awaiting_tenant
+          - awaiting_tenant
         value:
           type: object
           properties:
             kind:
               type: string
               enum:
-                - awaiting_tenant
+              - awaiting_tenant
             user:
               $ref: '#/components/schemas/CurrentUser'
             tenants:
@@ -1559,40 +1553,40 @@ components:
               items:
                 $ref: '#/components/schemas/MyTenant'
           required:
-            - kind
-            - user
-            - tenants
+          - kind
+          - user
+          - tenants
     AuthStateIdle:
       type: object
       required:
-        - kind
-        - value
+      - kind
+      - value
       properties:
         kind:
           type: string
           enum:
-            - idle
+          - idle
         value:
           type: object
           properties:
             kind:
               type: string
               enum:
-                - idle
+              - idle
           required:
-            - kind
+          - kind
     BackendConfig:
       type: object
       required:
-        - id
-        - label
-        - baseUrl
-        - authHeader
-        - features
+      - id
+      - label
+      - baseUrl
+      - authHeader
+      - features
       properties:
         id:
           allOf:
-            - $ref: '#/components/schemas/BackendId'
+          - $ref: '#/components/schemas/BackendId'
           description: 槽位标识,必须是 BackendId 之一
         label:
           type: string
@@ -1602,21 +1596,21 @@ components:
           description: baseUrl 的展示值,例如 'http://localhost:5201/api'
         authHeader:
           allOf:
-            - $ref: '#/components/schemas/AuthHeaderKind'
+          - $ref: '#/components/schemas/AuthHeaderKind'
           description: token 头:Bearer 走 Authorization,部分老后端用 X-Auth-Token
         ssoCallbackPath:
           type: string
           description: SSO 回调路径(仅启用 SSO 的后端填写)
         features:
           allOf:
-            - $ref: '#/components/schemas/BackendFeatures'
+          - $ref: '#/components/schemas/BackendFeatures'
           description: 能力矩阵
       description: 已废弃 (ADR-0014):用 VITE_API_BASE_URL / NEXT_PUBLIC_API_BASE_URL 替代;4-backend 运行时切换配置
     BackendFeatures:
       type: object
       required:
-        - sso
-        - realDb
+      - sso
+      - realDb
       properties:
         sso:
           type: boolean
@@ -1628,19 +1622,19 @@ components:
     BackendId:
       type: string
       enum:
-        - nextjs
-        - springboot
-        - aspnetcore
+      - nextjs
+      - springboot
+      - aspnetcore
       description: 已废弃 (ADR-0014);3 个槽位,id 锁定避免拼写漂移。msw 成员 2026-09-17 随 msw 仓剔除删除
     BackendRegistry:
       type: object
       required:
-        - active
-        - available
+      - active
+      - available
       properties:
         active:
           allOf:
-            - $ref: '#/components/schemas/BackendId'
+          - $ref: '#/components/schemas/BackendId'
           description: 当前激活后端
         available:
           type: array
@@ -1651,17 +1645,17 @@ components:
     Contract:
       type: object
       required:
-        - id
-        - tenantId
-        - contractCode
-        - clientUnit
-        - projectName
-        - constructionUnit
-        - witnessUnit
-        - witness
-        - status
-        - createdAt
-        - updatedAt
+      - id
+      - tenantId
+      - contractCode
+      - clientUnit
+      - projectName
+      - constructionUnit
+      - witnessUnit
+      - witness
+      - status
+      - createdAt
+      - updatedAt
       properties:
         id:
           type: string
@@ -1719,7 +1713,7 @@ components:
           description: 签订日期
         status:
           allOf:
-            - $ref: '#/components/schemas/ContractStatus'
+          - $ref: '#/components/schemas/ContractStatus'
           description: 合同状态
         createdAt:
           type: string
@@ -1731,18 +1725,18 @@ components:
     ContractStatus:
       type: string
       enum:
-        - active
-        - archived
+      - active
+      - archived
       description: 合同状态
     CreateContractRequest:
       type: object
       required:
-        - contractCode
-        - clientUnit
-        - projectName
-        - constructionUnit
-        - witnessUnit
-        - witness
+      - contractCode
+      - clientUnit
+      - projectName
+      - constructionUnit
+      - witnessUnit
+      - witness
       properties:
         contractCode:
           type: string
@@ -1782,13 +1776,13 @@ components:
     CreateSampleReceiptRequest:
       type: object
       required:
-        - contractId
-        - commissionCode
-        - commissionDate
-        - categoryCode
-        - receivedBy
-        - sampleSource
-        - testCategory
+      - contractId
+      - commissionCode
+      - commissionDate
+      - categoryCode
+      - receivedBy
+      - sampleSource
+      - testCategory
       properties:
         contractId:
           type: string
@@ -1862,8 +1856,8 @@ components:
     CreateSampleRequest:
       type: object
       required:
-        - receiptId
-        - sampleCode
+      - receiptId
+      - sampleCode
       properties:
         receiptId:
           type: string
@@ -1905,10 +1899,10 @@ components:
     CreateTestRecordRequest:
       type: object
       required:
-        - sampleId
-        - parameterCode
-        - requirement
-        - result
+      - sampleId
+      - parameterCode
+      - requirement
+      - result
       properties:
         sampleId:
           type: string
@@ -1929,8 +1923,8 @@ components:
     CurrentUser:
       type: object
       required:
-        - id
-        - username
+      - id
+      - username
       properties:
         id:
           type: string
@@ -1943,8 +1937,8 @@ components:
     CurrentUserSession:
       type: object
       required:
-        - user
-        - tenants
+      - user
+      - tenants
       properties:
         user:
           $ref: '#/components/schemas/CurrentUser'
@@ -1957,15 +1951,15 @@ components:
     DashboardStats:
       type: object
       required:
-        - contractCount
-        - receiptCount
-        - sampleCount
-        - reportCountByStatus
-        - pendingTaskCount
-        - todayTestCount
-        - qualifiedRateByMaterial
-        - reportOutputByStatus
-        - funnelByStage
+      - contractCount
+      - receiptCount
+      - sampleCount
+      - reportCountByStatus
+      - pendingTaskCount
+      - todayTestCount
+      - qualifiedRateByMaterial
+      - reportOutputByStatus
+      - funnelByStage
       properties:
         contractCount:
           type: integer
@@ -1989,9 +1983,9 @@ components:
               type: integer
               format: int32
           required:
-            - draft
-            - reviewing
-            - issued
+          - draft
+          - reviewing
+          - issued
         pendingTaskCount:
           type: integer
           format: int32
@@ -2008,9 +2002,9 @@ components:
             sand:
               $ref: '#/components/schemas/MaterialQualifiedRate'
           required:
-            - concrete
-            - rebar
-            - sand
+          - concrete
+          - rebar
+          - sand
         reportOutputByStatus:
           type: object
           properties:
@@ -2024,9 +2018,9 @@ components:
               type: integer
               format: int32
           required:
-            - generated
-            - pending
-            - issued
+          - generated
+          - pending
+          - issued
         funnelByStage:
           type: object
           properties:
@@ -2049,17 +2043,17 @@ components:
               type: integer
               format: int32
           required:
-            - pending_collect
-            - received
-            - testing
-            - reporting
-            - reviewing
-            - issued
+          - pending_collect
+          - received
+          - testing
+          - reporting
+          - reviewing
+          - issued
     ErrorResponse:
       type: object
       required:
-        - code
-        - message
+      - code
+      - message
       properties:
         code:
           type: string
@@ -2072,16 +2066,16 @@ components:
     FlowAction:
       type: string
       enum:
-        - submit
-        - return
-        - withdraw
+      - submit
+      - return
+      - withdraw
       description: 流程动作
     FlowActionRequest:
       type: object
       required:
-        - ids
-        - action
-        - operator
+      - ids
+      - action
+      - operator
       properties:
         ids:
           type: array
@@ -2090,7 +2084,7 @@ components:
           description: 接样单 ID 列表
         action:
           allOf:
-            - $ref: '#/components/schemas/FlowAction'
+          - $ref: '#/components/schemas/FlowAction'
           description: 流程动作
         operator:
           type: string
@@ -2102,8 +2096,8 @@ components:
     FlowActionResult:
       type: object
       required:
-        - id
-        - ok
+      - id
+      - ok
       properties:
         id:
           type: string
@@ -2116,29 +2110,29 @@ components:
           description: 失败原因（ok=false 时给出）
         flowStatus:
           allOf:
-            - $ref: '#/components/schemas/FlowStatus'
+          - $ref: '#/components/schemas/FlowStatus'
           description: 动作后的流程状态
       description: 流程批量动作逐单结果
     FlowHistoryEntry:
       type: object
       required:
-        - action
-        - from
-        - to
-        - operator
-        - at
+      - action
+      - from
+      - to
+      - operator
+      - at
       properties:
         action:
           allOf:
-            - $ref: '#/components/schemas/FlowAction'
+          - $ref: '#/components/schemas/FlowAction'
           description: 动作类型
         from:
           allOf:
-            - $ref: '#/components/schemas/FlowStatus'
+          - $ref: '#/components/schemas/FlowStatus'
           description: 动作前阶段
         to:
           allOf:
-            - $ref: '#/components/schemas/FlowStatus'
+          - $ref: '#/components/schemas/FlowStatus'
           description: 动作后阶段
         operator:
           type: string
@@ -2153,25 +2147,25 @@ components:
     FlowStatus:
       type: string
       enum:
-        - receiving
-        - task_assignment
-        - data_entry
-        - review
-        - approval
-        - issuance
-        - archived
-        - completed
+      - receiving
+      - task_assignment
+      - data_entry
+      - review
+      - approval
+      - issuance
+      - archived
+      - completed
       description: 试验流程 8 阶段状态
     FrontendBindMeta.FrontendBindSnapshot:
       type: object
       required:
-        - registry
-        - authContext
-        - tokenKeys
+      - registry
+      - authContext
+      - tokenKeys
       properties:
         registry:
           allOf:
-            - $ref: '#/components/schemas/BackendRegistry'
+          - $ref: '#/components/schemas/BackendRegistry'
           description: 已废弃 (ADR-0014);保留以维持 BackendRegistry schema 在 openapi.yaml 里的可达性
         authContext:
           $ref: '#/components/schemas/AuthContext'
@@ -2180,8 +2174,8 @@ components:
     LoginRequest:
       type: object
       required:
-        - username
-        - password
+      - username
+      - password
       properties:
         username:
           type: string
@@ -2190,9 +2184,9 @@ components:
     LoginResponse:
       type: object
       required:
-        - token
-        - user
-        - tenants
+      - token
+      - user
+      - tenants
       properties:
         token:
           type: string
@@ -2207,9 +2201,9 @@ components:
     MaterialQualifiedRate:
       type: object
       required:
-        - total
-        - pass
-        - rate
+      - total
+      - pass
+      - rate
       properties:
         total:
           type: integer
@@ -2223,8 +2217,8 @@ components:
     MenuNode:
       type: object
       required:
-        - id
-        - label
+      - id
+      - label
       properties:
         id:
           type: string
@@ -2241,10 +2235,10 @@ components:
     MyTenant:
       type: object
       required:
-        - tenantId
-        - code
-        - name
-        - roleIds
+      - tenantId
+      - code
+      - name
+      - roleIds
       properties:
         tenantId:
           type: string
@@ -2259,15 +2253,15 @@ components:
     OAuthGrantType:
       type: string
       enum:
-        - authorization_code
+      - authorization_code
     OAuthResponseType:
       type: string
       enum:
-        - code
+      - code
     PermissionSet:
       type: object
       required:
-        - permissions
+      - permissions
       properties:
         permissions:
           type: array
@@ -2276,14 +2270,14 @@ components:
     PrintFieldSchemaMismatchError:
       type: object
       required:
-        - code
-        - message
-        - missingKeys
+      - code
+      - message
+      - missingKeys
       properties:
         code:
           type: string
           enum:
-            - FIELD_SCHEMA_MISMATCH
+          - FIELD_SCHEMA_MISMATCH
         message:
           type: string
         missingKeys:
@@ -2295,21 +2289,21 @@ components:
     PrintForbiddenError:
       type: object
       required:
-        - code
-        - message
+      - code
+      - message
       properties:
         code:
           type: string
           enum:
-            - FORBIDDEN
+          - FORBIDDEN
         message:
           type: string
       description: token 有效但缺 tenant_id claim（requireTenant 短路；403 锁形）。
     PrintRenderRequest:
       type: object
       required:
-        - templateCode
-        - fields
+      - templateCode
+      - fields
       properties:
         templateCode:
           type: string
@@ -2318,24 +2312,24 @@ components:
           type: object
           additionalProperties:
             anyOf:
-              - type: string
-              - type: number
-                format: double
-              - type: array
-                items:
-                  anyOf:
-                    - type: string
-                    - type: number
-                      format: double
+            - type: string
+            - type: number
+              format: double
+            - type: array
+              items:
+                anyOf:
+                - type: string
+                - type: number
+                  format: double
           description: 字段键值表：值 = string | number | (string|number)[]（值类型 A 案；boolean/null/object → 400）
       description: render 请求体（A 案：fields 是不透明 map，键对账归服务端 400 对称差 fail-fast）。
     PrintTemplateManifestItem:
       type: object
       required:
-        - code
-        - fileName
-        - name
-        - version
+      - code
+      - fileName
+      - name
+      - version
       properties:
         code:
           type: string
@@ -2354,21 +2348,21 @@ components:
     PrintTemplateNotFoundError:
       type: object
       required:
-        - code
-        - message
+      - code
+      - message
       properties:
         code:
           type: string
           enum:
-            - TEMPLATE_NOT_FOUND
+          - TEMPLATE_NOT_FOUND
         message:
           type: string
       description: 未知模板码（render/schema 共用；404 锁形）。
     PrintTemplateSchema:
       type: object
       required:
-        - code
-        - fieldKeys
+      - code
+      - fieldKeys
       properties:
         code:
           type: string
@@ -2380,47 +2374,47 @@ components:
     PrintUnauthorizedError:
       type: object
       required:
-        - code
-        - message
+      - code
+      - message
       properties:
         code:
           type: string
           enum:
-            - UNAUTHORIZED
+          - UNAUTHORIZED
         message:
           type: string
       description: Bearer 缺失/无效/不可解析（resource server entry point；401 锁形）。
     ReceiptResult:
       type: string
       enum:
-        - pass
-        - fail
-        - ''
+      - pass
+      - fail
+      - ''
       description: 接样单检测结果
     RefreshTokenRequest:
       type: object
       required:
-        - refreshToken
+      - refreshToken
       properties:
         refreshToken:
           type: string
     RetestMode:
       type: string
       enum:
-        - none
-        - double
-        - original
+      - none
+      - double
+      - original
       description: 复验方式
     Sample:
       type: object
       required:
-        - id
-        - tenantId
-        - receiptId
-        - sampleCode
-        - ext
-        - createdAt
-        - updatedAt
+      - id
+      - tenantId
+      - receiptId
+      - sampleCode
+      - ext
+      - createdAt
+      - updatedAt
       properties:
         id:
           type: string
@@ -2491,19 +2485,19 @@ components:
     SampleReceipt:
       type: object
       required:
-        - id
-        - tenantId
-        - contractId
-        - commissionCode
-        - commissionDate
-        - categoryCode
-        - receivedBy
-        - sampleSource
-        - testCategory
-        - flowStatus
-        - flowHistory
-        - createdAt
-        - updatedAt
+      - id
+      - tenantId
+      - contractId
+      - commissionCode
+      - commissionDate
+      - categoryCode
+      - receivedBy
+      - sampleSource
+      - testCategory
+      - flowStatus
+      - flowHistory
+      - createdAt
+      - updatedAt
       properties:
         id:
           type: string
@@ -2591,7 +2585,7 @@ components:
           description: 原始记录编号
         retestMode:
           allOf:
-            - $ref: '#/components/schemas/RetestMode'
+          - $ref: '#/components/schemas/RetestMode'
           description: 复验方式
         remark:
           type: string
@@ -2613,7 +2607,7 @@ components:
           description: 检测参数 code 数组
         flowStatus:
           allOf:
-            - $ref: '#/components/schemas/FlowStatus'
+          - $ref: '#/components/schemas/FlowStatus'
           description: 试验流程状态（8 阶段状态机）
         flowHistory:
           type: array
@@ -2643,7 +2637,7 @@ components:
           description: 报告结论
         result:
           allOf:
-            - $ref: '#/components/schemas/ReceiptResult'
+          - $ref: '#/components/schemas/ReceiptResult'
           description: 检测结果（通过/不通过/未评定）
         issuedAt:
           type: string
@@ -2658,10 +2652,10 @@ components:
     SsoCallbackRequest:
       type: object
       required:
-        - grant_type
-        - code
-        - redirect_uri
-        - state
+      - grant_type
+      - code
+      - redirect_uri
+      - state
       properties:
         grant_type:
           $ref: '#/components/schemas/OAuthGrantType'
@@ -2674,8 +2668,8 @@ components:
     SsoRedirect:
       type: object
       required:
-        - authorizeUrl
-        - state
+      - authorizeUrl
+      - state
       properties:
         authorizeUrl:
           type: string
@@ -2684,8 +2678,8 @@ components:
     SummaryColumn:
       type: object
       required:
-        - key
-        - label
+      - key
+      - label
       properties:
         key:
           type: string
@@ -2694,9 +2688,9 @@ components:
     SummaryData:
       type: object
       required:
-        - summaryName
-        - columns
-        - rows
+      - summaryName
+      - columns
+      - rows
       properties:
         summaryName:
           type: string
@@ -2713,22 +2707,22 @@ components:
     SwitchTenantRequest:
       type: object
       required:
-        - tenantId
+      - tenantId
       properties:
         tenantId:
           type: string
     TestRecord:
       type: object
       required:
-        - id
-        - tenantId
-        - sampleId
-        - parameterCode
-        - ext
-        - requirement
-        - result
-        - createdAt
-        - updatedAt
+      - id
+      - tenantId
+      - sampleId
+      - parameterCode
+      - ext
+      - requirement
+      - result
+      - createdAt
+      - updatedAt
       properties:
         id:
           type: string
@@ -2768,30 +2762,30 @@ components:
     TokenStorageKeys:
       type: object
       required:
-        - accessToken
-        - refreshToken
-        - activeTenantId
-        - permissionsCache
+      - accessToken
+      - refreshToken
+      - activeTenantId
+      - permissionsCache
       properties:
         accessToken:
           type: string
           enum:
-            - lab.accessToken
+          - lab.accessToken
           description: Bearer token
         refreshToken:
           type: string
           enum:
-            - lab.refreshToken
+          - lab.refreshToken
           description: refresh token(与 accessToken 分存,便于隔离 XSS 影响面)
         activeTenantId:
           type: string
           enum:
-            - lab.activeTenantId
+          - lab.activeTenantId
           description: 当前选中租户 ID(authenticated 态缓存)
         permissionsCache:
           type: string
           enum:
-            - lab.permissions
+          - lab.permissions
           description: permissions 缓存(避免每次路由跳转都打 /auth/permissions)
       description: 前端持久化 key 命名约定;后端契约不感知,但前端实现必须遵守
     UpdateContractRequest:
@@ -2835,7 +2829,7 @@ components:
     UpdateSampleExtRequest:
       type: object
       required:
-        - ext
+      - ext
       properties:
         ext:
           type: object
@@ -2974,6 +2968,6 @@ components:
           type: string
       description: 更新检测记录请求（仅传字段更新，未传字段保持不变）
 servers:
-  - url: https://api.example.com
-    description: Production
-    variables: {}
+- url: https://api.example.com
+  description: Production
+  variables: {}
