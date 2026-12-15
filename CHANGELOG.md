@@ -11,6 +11,15 @@
 
 ## [Unreleased]
 
+- fix(kotlin): HttpSaasClients 出站 HttpClient 钉 HTTP_1_1（2026-12-15，REQ-2026-046
+  baseline 批 Task 12，2026-12-15 人裁授权）——JDK 21 java.net.http.HttpClient 默认
+  HTTP_2 对明文 HTTP 首请求发 h2c upgrade，Node（saas nextjs IdP）无 upgrade listener
+  直接毁 socket → 502 SAAS_UNAVAILABLE「header parser received no bytes」（baseline
+  盘点指纹；出站 saas IdP 全是明文 HTTP）。一行修 `.version(HTTP_1_1)`，gate L0-L5 全绿；
+  live 复跑实证登录链修复（POST /api/auth/login 200 真 token，修前全 502）。
+  **contract-baseline CI 接线未落**：CT 复跑（CONTRACT_TARGETS=nextjs,kotlin + rules 通道）
+  43 failed 全为 kotlin 侧未挂路由/形状分歧（本仓仅 Auth 实装，五域 API 未挂 + tenantId
+  key 语义分歧 + sso/authorize 400），「绿则接线」条件不满足，接线随域切片批另起。
 - chore(gen-shared): M06/M04 drop 过滤接入 + openapi.yaml 镜像格式归一（REQ-2026-044 批④ ADR-0062 SSOT 回归 shared，2026-12-14）——shared 6b5b6a4 全量 spec 复活 M06/M04 面，本仓 gen 源改经家族单一 filter（shared scripts/codegen/filter-openapi.py --drop-tags 8 tag）裁回批②摘面形状；src/main/resources/api-docs/openapi.yaml（verbatim yaml 拷贝件）随 PyYAML 发射器一次性格式归一（语义相等在案）。gate L0-L5 全绿（50 测试）。兄弟仓同步：8 后端栈同形状同批，swift/android/harmonyos 不进过滤波。
 - feat(contract)!: **M06/M04 接口面摘除——检测能力/基础数据全域收敛 rules 仓**（REQ-2026-044 批②，ADR-0061 2026-12-13 人裁）：本仓为纯生成面摘除——gen-shared.sh 重生成摘 16 组 `api/*{Api,Delegate}.kt`（Calc/CalculationMethods/InspectionCatalog/InspectionDictionary/ParamInterfaces/ReportNameInterfaces/ReportNames/TechnicalRequirements × Api+Delegate）+ `shared/models/` 域模型 ~70 件 + `Paths.kt` 域常量 + AppDelegates/Delegates 装配收缩 + openapi.yaml 镜像；`entity/Inspection*Table.kt` 20 张 DB-First 脚手架表摘除（git rm；ContractsTable/SampleReceiptsTable/SamplesTable/TestRecordsTable 四张保留，inspection_specialty_code 列照 DB 实况留壳）。本仓仅 Auth 实装，无 M06/M04 impl/测试可摘；**镜像树本无 M06/M04 行（auth-only 登记），descope 提案 N/A**（对照 fastapi 17 行/rails 72 行镜像）。clean 编译+测试 50/50 绿（AuthNativeLogin 11/AuthRefresh 6/AuthSession 12/AuthSso 5/DocSurface 4/FnAnnotationSmoke 1/HarnessModule 2/Infra 4/JwtVerifyMatrix 4/OutboundTimeout 1），门 L0-L5 exit 0。兄弟仓同步清单：laravel/go/django 同批照单回放（同批推进中）。
 

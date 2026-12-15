@@ -25,9 +25,16 @@ private const val HTTP_SERVER_ERROR = 500
 
 private val outboundJson = Json { ignoreUnknownKeys = true }
 
-/** 进程级共享客户端（终审 Important：每请求 newBuilder 从不 close = 线程/连接泄漏）。 */
+/**
+ * 进程级共享客户端（终审 Important：每请求 newBuilder 从不 close = 线程/连接泄漏）。 version(HTTP_1_1) 钉死：JDK 21 HttpClient
+ * 默认 HTTP_2 对明文 HTTP 首请求发 h2c upgrade， Node（nextjs IdP）无 upgrade listener 直接毁 socket → header
+ * parser received no bytes （502 SAAS_UNAVAILABLE，2026-12-15 baseline 盘点指纹；出站 saas IdP 全是明文 HTTP）。
+ */
 private val outboundHttp: HttpClient =
-    HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(OUTBOUND_TIMEOUT_SECONDS)).build()
+    HttpClient.newBuilder()
+        .version(HttpClient.Version.HTTP_1_1)
+        .connectTimeout(Duration.ofSeconds(OUTBOUND_TIMEOUT_SECONDS))
+        .build()
 
 /**
  * 请求级读超时（终审 Important：connectTimeout 只管建连，saas accept 后挂死 = send 永久阻塞）。 HttpTimeoutException 是
