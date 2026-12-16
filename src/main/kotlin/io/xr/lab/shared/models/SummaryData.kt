@@ -23,8 +23,11 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class SummaryData(
+    @kotlinx.serialization.SerialName("summaryName")
     val summaryName: kotlin.String,
+    @kotlinx.serialization.SerialName("columns")
     val columns: kotlin.collections.List<SummaryColumn>,
+    @kotlinx.serialization.SerialName("rows")
     val rows: kotlin.collections.List<kotlin.collections.Map<kotlin.String, kotlin.String>>
 )
 {

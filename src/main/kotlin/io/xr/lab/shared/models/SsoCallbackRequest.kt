@@ -24,9 +24,13 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class SsoCallbackRequest(
+    @kotlinx.serialization.SerialName("grant_type")
     val grantType: OAuthGrantType,
+    @kotlinx.serialization.SerialName("code")
     val code: kotlin.String,
+    @kotlinx.serialization.SerialName("redirect_uri")
     val redirectUri: kotlin.String,
+    @kotlinx.serialization.SerialName("state")
     val state: kotlin.String
 )
 {

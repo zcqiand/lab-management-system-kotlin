@@ -37,22 +37,39 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class CreateContractRequest(
+    @kotlinx.serialization.SerialName("contractCode")
     val contractCode: kotlin.String,
+    @kotlinx.serialization.SerialName("clientUnit")
     val clientUnit: kotlin.String,
+    @kotlinx.serialization.SerialName("projectName")
     val projectName: kotlin.String,
+    @kotlinx.serialization.SerialName("constructionUnit")
     val constructionUnit: kotlin.String,
+    @kotlinx.serialization.SerialName("witnessUnit")
     val witnessUnit: kotlin.String,
+    @kotlinx.serialization.SerialName("witness")
     val witness: kotlin.String,
+    @kotlinx.serialization.SerialName("projectLocation")
     val projectLocation: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("inspectionSpecialtyCode")
     val inspectionSpecialtyCode: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("buildingUnit")
     val buildingUnit: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("supervisorUnit")
     val supervisorUnit: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("inspectionPerson")
     val inspectionPerson: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("inspectionPhone")
     val inspectionPhone: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("witnessPhone")
     val witnessPhone: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("contactPerson")
     val contactPerson: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("contactPhone")
     val contactPhone: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("entrustedDate")
     val entrustedDate: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("status")
     val status: ContractStatus? = null
 )
 {

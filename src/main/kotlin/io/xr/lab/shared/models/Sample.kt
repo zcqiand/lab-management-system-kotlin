@@ -41,46 +41,67 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class Sample(
     /* 样品 ID */
+    @kotlinx.serialization.SerialName("id")
     val id: kotlin.String,
     /* 租户 ID */
+    @kotlinx.serialization.SerialName("tenantId")
     val tenantId: kotlin.String,
     /* 所属接样单 ID（逻辑 FK → sample_receipts） */
+    @kotlinx.serialization.SerialName("receiptId")
     val receiptId: kotlin.String,
     /* 样品编号（业务唯一标识，如 YP-2026-0001） */
+    @kotlinx.serialization.SerialName("sampleCode")
     val sampleCode: kotlin.String,
     /* 扩展属性（jsonb；报告名称级界面 ReportNameInterface 采集面落此） */
+    @kotlinx.serialization.SerialName("ext")
     val ext: kotlin.collections.Map<kotlin.String, kotlin.String>,
     /* 创建时间 */
+    @kotlinx.serialization.SerialName("createdAt")
     val createdAt: kotlin.String,
     /* 更新时间 */
+    @kotlinx.serialization.SerialName("updatedAt")
     val updatedAt: kotlin.String,
     /* 样品名称 */
+    @kotlinx.serialization.SerialName("sampleName")
     val sampleName: kotlin.String? = null,
     /* 型号（逻辑引用 M04 检测字典型号码表，不强制） */
+    @kotlinx.serialization.SerialName("model")
     val model: kotlin.String? = null,
     /* 规格（逻辑引用 M04 规格码表） */
+    @kotlinx.serialization.SerialName("specification")
     val specification: kotlin.String? = null,
     /* 等级（逻辑引用 M04 等级码表） */
+    @kotlinx.serialization.SerialName("grade")
     val grade: kotlin.String? = null,
     /* 品牌（逻辑引用 M04 品牌码表） */
+    @kotlinx.serialization.SerialName("brand")
     val brand: kotlin.String? = null,
     /* 生产单位 */
+    @kotlinx.serialization.SerialName("manufacturer")
     val manufacturer: kotlin.String? = null,
     /* 结构部位 */
+    @kotlinx.serialization.SerialName("structuralPart")
     val structuralPart: kotlin.String? = null,
     /* 代表数量（该样品代表的工程量，如 250 m³） */
+    @kotlinx.serialization.SerialName("representQuantity")
     val representQuantity: kotlin.String? = null,
     /* 样品数量 */
+    @kotlinx.serialization.SerialName("sampleQuantity")
     val sampleQuantity: kotlin.String? = null,
     /* 批号 */
+    @kotlinx.serialization.SerialName("batchNumber")
     val batchNumber: kotlin.String? = null,
     /* 供应单位 */
+    @kotlinx.serialization.SerialName("supplyUnit")
     val supplyUnit: kotlin.String? = null,
     /* 进场日期 */
+    @kotlinx.serialization.SerialName("arrivalDate")
     val arrivalDate: kotlin.String? = null,
     /* 取样日期 */
+    @kotlinx.serialization.SerialName("samplingDate")
     val samplingDate: kotlin.String? = null,
     /* 备注 */
+    @kotlinx.serialization.SerialName("remark")
     val remark: kotlin.String? = null
 )
 {

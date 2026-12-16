@@ -24,8 +24,11 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class AuthStateAwaitingTenantValue(
+    @kotlinx.serialization.SerialName("kind")
     val kind: AuthStateAwaitingTenantValue.Kind,
+    @kotlinx.serialization.SerialName("user")
     val user: CurrentUser,
+    @kotlinx.serialization.SerialName("tenants")
     val tenants: kotlin.collections.List<MyTenant>
 )
 {

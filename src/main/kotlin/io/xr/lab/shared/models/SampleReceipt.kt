@@ -70,96 +70,142 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class SampleReceipt(
     /* 接样单 ID */
+    @kotlinx.serialization.SerialName("id")
     val id: kotlin.String,
     /* 租户 ID */
+    @kotlinx.serialization.SerialName("tenantId")
     val tenantId: kotlin.String,
     /* 所属合同 ID（逻辑 FK → contracts） */
+    @kotlinx.serialization.SerialName("contractId")
     val contractId: kotlin.String,
     /* 委托编号 */
+    @kotlinx.serialization.SerialName("commissionCode")
     val commissionCode: kotlin.String,
     /* 委托日期 */
+    @kotlinx.serialization.SerialName("commissionDate")
     val commissionDate: kotlin.String,
     /* 检测类别 code（逻辑引用 M06 报告名称，不强制） */
+    @kotlinx.serialization.SerialName("categoryCode")
     val categoryCode: kotlin.String,
     /* 接样人 */
+    @kotlinx.serialization.SerialName("receivedBy")
     val receivedBy: kotlin.String,
     /* 样品来源 */
+    @kotlinx.serialization.SerialName("sampleSource")
     val sampleSource: kotlin.String,
     /* 检测类别（业务分类文案） */
+    @kotlinx.serialization.SerialName("testCategory")
     val testCategory: kotlin.String,
     /* 试验流程状态（8 阶段状态机） */
+    @kotlinx.serialization.SerialName("flowStatus")
     val flowStatus: FlowStatus,
     /* 流程历史（动作流水，append-only） */
+    @kotlinx.serialization.SerialName("flowHistory")
     val flowHistory: kotlin.collections.List<FlowHistoryEntry>,
     /* 创建时间 */
+    @kotlinx.serialization.SerialName("createdAt")
     val createdAt: kotlin.String,
     /* 更新时间 */
+    @kotlinx.serialization.SerialName("updatedAt")
     val updatedAt: kotlin.String,
     /* 委托登记编号 */
+    @kotlinx.serialization.SerialName("commissionRegisterCode")
     val commissionRegisterCode: kotlin.String? = null,
     /* 委托登记日期 */
+    @kotlinx.serialization.SerialName("commissionRegisterDate")
     val commissionRegisterDate: kotlin.String? = null,
     /* 工程名称 */
+    @kotlinx.serialization.SerialName("projectName")
     val projectName: kotlin.String? = null,
     /* 委托单位 */
+    @kotlinx.serialization.SerialName("clientUnit")
     val clientUnit: kotlin.String? = null,
     /* 建设单位 */
+    @kotlinx.serialization.SerialName("buildingUnit")
     val buildingUnit: kotlin.String? = null,
     /* 监理单位 */
+    @kotlinx.serialization.SerialName("supervisorUnit")
     val supervisorUnit: kotlin.String? = null,
     /* 施工单位 */
+    @kotlinx.serialization.SerialName("constructionUnit")
     val constructionUnit: kotlin.String? = null,
     /* 见证单位 */
+    @kotlinx.serialization.SerialName("witnessUnit")
     val witnessUnit: kotlin.String? = null,
     /* 取样地点 */
+    @kotlinx.serialization.SerialName("samplingLocation")
     val samplingLocation: kotlin.String? = null,
     /* 见证人 */
+    @kotlinx.serialization.SerialName("witness")
     val witness: kotlin.String? = null,
     /* 见证人电话 */
+    @kotlinx.serialization.SerialName("witnessPhone")
     val witnessPhone: kotlin.String? = null,
     /* 取样人 */
+    @kotlinx.serialization.SerialName("inspector")
     val inspector: kotlin.String? = null,
     /* 取样人电话 */
+    @kotlinx.serialization.SerialName("inspectorPhone")
     val inspectorPhone: kotlin.String? = null,
     /* 检测环境 */
+    @kotlinx.serialization.SerialName("testEnvironment")
     val testEnvironment: kotlin.String? = null,
     /* 主要设备 */
+    @kotlinx.serialization.SerialName("mainEquipment")
     val mainEquipment: kotlin.String? = null,
     /* 检测人员 */
+    @kotlinx.serialization.SerialName("testOperator")
     val testOperator: kotlin.String? = null,
     /* 检测开始日期 */
+    @kotlinx.serialization.SerialName("testStartDate")
     val testStartDate: kotlin.String? = null,
     /* 检测结束日期 */
+    @kotlinx.serialization.SerialName("testEndDate")
     val testEndDate: kotlin.String? = null,
     /* 原始记录编号 */
+    @kotlinx.serialization.SerialName("originalRecordNo")
     val originalRecordNo: kotlin.String? = null,
     /* 复验方式 */
+    @kotlinx.serialization.SerialName("retestMode")
     val retestMode: RetestMode? = null,
     /* 备注 */
+    @kotlinx.serialization.SerialName("remark")
     val remark: kotlin.String? = null,
     /* 判定依据标准 code 数组 */
+    @kotlinx.serialization.SerialName("judgmentBasis")
     val judgmentBasis: kotlin.collections.List<kotlin.String>? = null,
     /* 检测依据标准 code 数组 */
+    @kotlinx.serialization.SerialName("testingBasis")
     val testingBasis: kotlin.collections.List<kotlin.String>? = null,
     /* 检测参数 code 数组 */
+    @kotlinx.serialization.SerialName("testParameters")
     val testParameters: kotlin.collections.List<kotlin.String>? = null,
     /* 最近一次提交人 */
+    @kotlinx.serialization.SerialName("lastSubmittedBy")
     val lastSubmittedBy: kotlin.String? = null,
     /* 检测任务负责人 ID */
+    @kotlinx.serialization.SerialName("assigneeId")
     val assigneeId: kotlin.String? = null,
     /* 检测任务负责人姓名 */
+    @kotlinx.serialization.SerialName("assigneeName")
     val assigneeName: kotlin.String? = null,
     /* 计划检测日期 */
+    @kotlinx.serialization.SerialName("plannedTestDate")
     val plannedTestDate: kotlin.String? = null,
     /* 报告编号 */
+    @kotlinx.serialization.SerialName("reportCode")
     val reportCode: kotlin.String? = null,
     /* 报告日期 */
+    @kotlinx.serialization.SerialName("reportDate")
     val reportDate: kotlin.String? = null,
     /* 报告结论 */
+    @kotlinx.serialization.SerialName("conclusion")
     val conclusion: kotlin.String? = null,
     /* 检测结果（通过/不通过/未评定） */
+    @kotlinx.serialization.SerialName("result")
     val result: ReceiptResult? = null,
     /* 报告签发时间 */
+    @kotlinx.serialization.SerialName("issuedAt")
     val issuedAt: kotlin.String? = null
 )
 {

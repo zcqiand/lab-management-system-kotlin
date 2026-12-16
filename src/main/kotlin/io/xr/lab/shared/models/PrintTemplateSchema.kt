@@ -21,7 +21,9 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class PrintTemplateSchema(
+    @kotlinx.serialization.SerialName("code")
     val code: kotlin.String,
+    @kotlinx.serialization.SerialName("fieldKeys")
     val fieldKeys: kotlin.collections.List<kotlin.String>
 )
 {

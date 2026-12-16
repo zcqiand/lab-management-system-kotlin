@@ -20,6 +20,7 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class UpdateSampleExtRequest(
+    @kotlinx.serialization.SerialName("ext")
     val ext: kotlin.collections.Map<kotlin.String, kotlin.String>
 )
 {

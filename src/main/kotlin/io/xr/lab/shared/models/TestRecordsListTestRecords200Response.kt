@@ -24,11 +24,15 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class TestRecordsListTestRecords200Response(
+    @kotlinx.serialization.SerialName("items")
     val items: kotlin.collections.List<TestRecord>,
     /* 当前实现仅回显，不切片：参照实现返回全量，无分页语义。 */
+    @kotlinx.serialization.SerialName("page")
     val page: kotlin.Int,
     /* 当前实现仅回显，不切片。 */
+    @kotlinx.serialization.SerialName("pageSize")
     val pageSize: kotlin.Int,
+    @kotlinx.serialization.SerialName("total")
     val total: kotlin.Long
 )
 {

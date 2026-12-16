@@ -51,36 +51,67 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class UpdateSampleReceiptRequest(
+    @kotlinx.serialization.SerialName("contractId")
     val contractId: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("commissionCode")
     val commissionCode: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("commissionDate")
     val commissionDate: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("commissionRegisterCode")
     val commissionRegisterCode: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("commissionRegisterDate")
     val commissionRegisterDate: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("categoryCode")
     val categoryCode: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("projectName")
     val projectName: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("clientUnit")
     val clientUnit: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("buildingUnit")
     val buildingUnit: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("supervisorUnit")
     val supervisorUnit: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("constructionUnit")
     val constructionUnit: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("witnessUnit")
     val witnessUnit: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("samplingLocation")
     val samplingLocation: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("witness")
     val witness: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("witnessPhone")
     val witnessPhone: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("inspector")
     val inspector: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("inspectorPhone")
     val inspectorPhone: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("receivedBy")
     val receivedBy: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("sampleSource")
     val sampleSource: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("testCategory")
     val testCategory: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("testEnvironment")
     val testEnvironment: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("mainEquipment")
     val mainEquipment: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("testOperator")
     val testOperator: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("testStartDate")
     val testStartDate: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("testEndDate")
     val testEndDate: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("originalRecordNo")
     val originalRecordNo: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("retestMode")
     val retestMode: RetestMode? = null,
+    @kotlinx.serialization.SerialName("remark")
     val remark: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("judgmentBasis")
     val judgmentBasis: kotlin.collections.List<kotlin.String>? = null,
+    @kotlinx.serialization.SerialName("testingBasis")
     val testingBasis: kotlin.collections.List<kotlin.String>? = null,
+    @kotlinx.serialization.SerialName("testParameters")
     val testParameters: kotlin.collections.List<kotlin.String>? = null
 )
 {

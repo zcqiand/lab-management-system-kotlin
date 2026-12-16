@@ -23,8 +23,11 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class DashboardStatsQualifiedRateByMaterial(
+    @kotlinx.serialization.SerialName("concrete")
     val concrete: MaterialQualifiedRate,
+    @kotlinx.serialization.SerialName("rebar")
     val rebar: MaterialQualifiedRate,
+    @kotlinx.serialization.SerialName("sand")
     val sand: MaterialQualifiedRate
 )
 {

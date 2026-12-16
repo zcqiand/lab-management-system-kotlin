@@ -22,9 +22,12 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class PrintFieldSchemaMismatchError(
+    @kotlinx.serialization.SerialName("code")
     val code: PrintFieldSchemaMismatchError.Code,
+    @kotlinx.serialization.SerialName("message")
     val message: kotlin.String,
     /* 缺失键全量清单（fail-fast 先于渲染给全量对账） */
+    @kotlinx.serialization.SerialName("missingKeys")
     val missingKeys: kotlin.collections.List<kotlin.String>
 )
 {

@@ -31,26 +31,37 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class TestRecord(
     /* 记录 ID */
+    @kotlinx.serialization.SerialName("id")
     val id: kotlin.String,
     /* 租户 ID */
+    @kotlinx.serialization.SerialName("tenantId")
     val tenantId: kotlin.String,
     /* 所属样品 ID（逻辑 FK → samples） */
+    @kotlinx.serialization.SerialName("sampleId")
     val sampleId: kotlin.String,
     /* 检测参数 code（逻辑引用 M06，不强制） */
+    @kotlinx.serialization.SerialName("parameterCode")
     val parameterCode: kotlin.String,
     /* 动态表单采集数据（key-value 原值 + 计算产物快照），缺省 {}。 */
+    @kotlinx.serialization.SerialName("ext")
     val ext: kotlin.collections.Map<kotlin.String, kotlinx.serialization.json.JsonElement>,
     /* 技术要求快照（录入时点的要求文案，报告/列表直读） */
+    @kotlinx.serialization.SerialName("requirement")
     val requirement: kotlin.String,
     /* 实测结果快照 */
+    @kotlinx.serialization.SerialName("result")
     val result: kotlin.String,
     /* 创建时间 */
+    @kotlinx.serialization.SerialName("createdAt")
     val createdAt: kotlin.String,
     /* 更新时间 */
+    @kotlinx.serialization.SerialName("updatedAt")
     val updatedAt: kotlin.String,
     /* 检测依据标准 code（逻辑引用 M06，不强制） */
+    @kotlinx.serialization.SerialName("standardCode")
     val standardCode: kotlin.String? = null,
     /* 判定结论快照（自动/人工判定产物） */
+    @kotlinx.serialization.SerialName("verdict")
     val verdict: kotlin.String? = null
 )
 {

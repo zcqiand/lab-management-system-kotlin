@@ -22,8 +22,10 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class BackendFeatures(
     /* 是否启用 SSO 跳转(nextjs=true / springboot/aspnetcore 视实现) */
+    @kotlinx.serialization.SerialName("sso")
     val sso: kotlin.Boolean,
     /* 是否对接真实数据库(vs mock seed) */
+    @kotlinx.serialization.SerialName("realDb")
     val realDb: kotlin.Boolean
 )
 {

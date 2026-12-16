@@ -24,10 +24,15 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class MenuNode(
+    @kotlinx.serialization.SerialName("id")
     val id: kotlin.String,
+    @kotlinx.serialization.SerialName("label")
     val label: kotlin.String,
+    @kotlinx.serialization.SerialName("path")
     val path: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("icon")
     val icon: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("children")
     val children: kotlin.collections.List<MenuNode>? = null
 )
 {

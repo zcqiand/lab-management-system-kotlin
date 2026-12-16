@@ -21,7 +21,9 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class SsoRedirect(
+    @kotlinx.serialization.SerialName("authorizeUrl")
     val authorizeUrl: kotlin.String,
+    @kotlinx.serialization.SerialName("state")
     val state: kotlin.String
 )
 {

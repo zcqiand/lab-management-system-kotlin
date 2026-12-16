@@ -21,7 +21,9 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class SummaryColumn(
+    @kotlinx.serialization.SerialName("key")
     val key: kotlin.String,
+    @kotlinx.serialization.SerialName("label")
     val label: kotlin.String
 )
 {

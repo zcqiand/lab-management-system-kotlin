@@ -20,6 +20,7 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class PermissionSet(
+    @kotlinx.serialization.SerialName("permissions")
     val permissions: kotlin.collections.List<kotlin.String>
 )
 {

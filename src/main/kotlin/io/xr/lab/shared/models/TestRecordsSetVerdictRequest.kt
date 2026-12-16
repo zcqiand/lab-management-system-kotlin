@@ -20,6 +20,7 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class TestRecordsSetVerdictRequest(
+    @kotlinx.serialization.SerialName("verdict")
     val verdict: kotlin.String
 )
 {

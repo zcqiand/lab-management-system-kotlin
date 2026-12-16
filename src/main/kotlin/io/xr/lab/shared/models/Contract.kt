@@ -42,46 +42,67 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class Contract(
     /* 合同 ID */
+    @kotlinx.serialization.SerialName("id")
     val id: kotlin.String,
     /* 租户 ID */
+    @kotlinx.serialization.SerialName("tenantId")
     val tenantId: kotlin.String,
     /* 合同编号 */
+    @kotlinx.serialization.SerialName("contractCode")
     val contractCode: kotlin.String,
     /* 委托单位 */
+    @kotlinx.serialization.SerialName("clientUnit")
     val clientUnit: kotlin.String,
     /* 工程名称 */
+    @kotlinx.serialization.SerialName("projectName")
     val projectName: kotlin.String,
     /* 施工单位 */
+    @kotlinx.serialization.SerialName("constructionUnit")
     val constructionUnit: kotlin.String,
     /* 见证单位 */
+    @kotlinx.serialization.SerialName("witnessUnit")
     val witnessUnit: kotlin.String,
     /* 见证人 */
+    @kotlinx.serialization.SerialName("witness")
     val witness: kotlin.String,
     /* 合同状态 */
+    @kotlinx.serialization.SerialName("status")
     val status: ContractStatus,
     /* 创建时间 */
+    @kotlinx.serialization.SerialName("createdAt")
     val createdAt: kotlin.String,
     /* 更新时间 */
+    @kotlinx.serialization.SerialName("updatedAt")
     val updatedAt: kotlin.String,
     /* 工程地点 */
+    @kotlinx.serialization.SerialName("projectLocation")
     val projectLocation: kotlin.String? = null,
     /* 检测专项 code（逻辑引用 M06 检测专项，不强制） */
+    @kotlinx.serialization.SerialName("inspectionSpecialtyCode")
     val inspectionSpecialtyCode: kotlin.String? = null,
     /* 建设单位 */
+    @kotlinx.serialization.SerialName("buildingUnit")
     val buildingUnit: kotlin.String? = null,
     /* 监理单位 */
+    @kotlinx.serialization.SerialName("supervisorUnit")
     val supervisorUnit: kotlin.String? = null,
     /* 送样人员 */
+    @kotlinx.serialization.SerialName("inspectionPerson")
     val inspectionPerson: kotlin.String? = null,
     /* 送样人员电话 */
+    @kotlinx.serialization.SerialName("inspectionPhone")
     val inspectionPhone: kotlin.String? = null,
     /* 见证人电话 */
+    @kotlinx.serialization.SerialName("witnessPhone")
     val witnessPhone: kotlin.String? = null,
     /* 联系人 */
+    @kotlinx.serialization.SerialName("contactPerson")
     val contactPerson: kotlin.String? = null,
     /* 联系电话 */
+    @kotlinx.serialization.SerialName("contactPhone")
     val contactPhone: kotlin.String? = null,
     /* 签订日期 */
+    @kotlinx.serialization.SerialName("entrustedDate")
     val entrustedDate: kotlin.String? = null
 )
 {

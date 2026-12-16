@@ -24,12 +24,16 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class PrintTemplateManifestItem(
     /* 模板码（渲染面唯一键） */
+    @kotlinx.serialization.SerialName("code")
     val code: kotlin.String,
     /* 模板 PDF 文件名（RN templatePath 反查键） */
+    @kotlinx.serialization.SerialName("fileName")
     val fileName: kotlin.String,
     /* 模板显示名 */
+    @kotlinx.serialization.SerialName("name")
     val name: kotlin.String,
     /* 模板版本（manifest 声明，≥1） */
+    @kotlinx.serialization.SerialName("version")
     val version: kotlin.Int
 )
 {

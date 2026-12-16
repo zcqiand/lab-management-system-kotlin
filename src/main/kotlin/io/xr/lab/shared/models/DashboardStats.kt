@@ -32,14 +32,23 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class DashboardStats(
+    @kotlinx.serialization.SerialName("contractCount")
     val contractCount: kotlin.Int,
+    @kotlinx.serialization.SerialName("receiptCount")
     val receiptCount: kotlin.Int,
+    @kotlinx.serialization.SerialName("sampleCount")
     val sampleCount: kotlin.Int,
+    @kotlinx.serialization.SerialName("reportCountByStatus")
     val reportCountByStatus: DashboardStatsReportCountByStatus,
+    @kotlinx.serialization.SerialName("pendingTaskCount")
     val pendingTaskCount: kotlin.Int,
+    @kotlinx.serialization.SerialName("todayTestCount")
     val todayTestCount: kotlin.Int,
+    @kotlinx.serialization.SerialName("qualifiedRateByMaterial")
     val qualifiedRateByMaterial: DashboardStatsQualifiedRateByMaterial,
+    @kotlinx.serialization.SerialName("reportOutputByStatus")
     val reportOutputByStatus: DashboardStatsReportOutputByStatus,
+    @kotlinx.serialization.SerialName("funnelByStage")
     val funnelByStage: DashboardStatsFunnelByStage
 )
 {

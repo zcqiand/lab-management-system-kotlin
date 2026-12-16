@@ -21,7 +21,9 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class PrintForbiddenError(
+    @kotlinx.serialization.SerialName("code")
     val code: PrintForbiddenError.Code,
+    @kotlinx.serialization.SerialName("message")
     val message: kotlin.String
 )
 {

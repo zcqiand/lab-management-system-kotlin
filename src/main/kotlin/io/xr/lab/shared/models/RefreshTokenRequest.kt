@@ -20,6 +20,7 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class RefreshTokenRequest(
+    @kotlinx.serialization.SerialName("refreshToken")
     val refreshToken: kotlin.String
 )
 {

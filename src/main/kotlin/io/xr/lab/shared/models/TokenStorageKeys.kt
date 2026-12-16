@@ -24,12 +24,16 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class TokenStorageKeys(
     /* Bearer token */
+    @kotlinx.serialization.SerialName("accessToken")
     val accessToken: TokenStorageKeys.AccessToken,
     /* refresh token(与 accessToken 分存,便于隔离 XSS 影响面) */
+    @kotlinx.serialization.SerialName("refreshToken")
     val refreshToken: TokenStorageKeys.RefreshToken,
     /* 当前选中租户 ID(authenticated 态缓存) */
+    @kotlinx.serialization.SerialName("activeTenantId")
     val activeTenantId: TokenStorageKeys.ActiveTenantId,
     /* permissions 缓存(避免每次路由跳转都打 /auth/permissions) */
+    @kotlinx.serialization.SerialName("permissionsCache")
     val permissionsCache: TokenStorageKeys.PermissionsCache
 )
 {

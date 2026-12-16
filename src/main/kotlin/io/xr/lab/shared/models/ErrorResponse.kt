@@ -22,8 +22,11 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class ErrorResponse(
+    @kotlinx.serialization.SerialName("code")
     val code: kotlin.String,
+    @kotlinx.serialization.SerialName("message")
     val message: kotlin.String,
+    @kotlinx.serialization.SerialName("details")
     val details: kotlin.collections.Map<kotlin.String, kotlinx.serialization.json.JsonElement>? = null
 )
 {

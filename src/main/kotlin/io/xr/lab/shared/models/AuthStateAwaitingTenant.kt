@@ -22,7 +22,9 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class AuthStateAwaitingTenant(
+    @kotlinx.serialization.SerialName("kind")
     val kind: AuthStateAwaitingTenant.Kind,
+    @kotlinx.serialization.SerialName("value")
     val `value`: AuthStateAwaitingTenantValue
 )
 {

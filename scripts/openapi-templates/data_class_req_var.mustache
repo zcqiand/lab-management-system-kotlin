@@ -1,0 +1,16 @@
+{{! 模板覆写：基于 openapi-generator 7.25.0 kotlin-server data_class_req_var.mustache。
+  改动：模型属性加 @kotlinx.serialization.SerialName(wire 名)——kotlin generator 把
+  snake_case 属性名折成 camelCase（pending_collect → pendingCollect）且不落 SerialName，
+  wire 面即漂移 shared 契约（DashboardStatsFunnelByStage 实锤，域切片批 Task 4 修复）。
+  SerialName 用 baseName 无条件落注解：与属性名一致项注解冗余但 wire 中性
+  （enum_class.mustache 覆写同款先例）。
+  文件末行禁尾随换行——上游模板不带尾换行，data_class.mustache 的 last-check 逗号
+  直接拼接在属性行尾，多了尾换行逗号会落到下一行成非法 Kotlin。
+  注意：本注释内禁出现双大括号——mustache 注释遇之提前闭合，剩余散文会渲进产物。
+  上游升级时对 jar 内原版 diff 本文件复核。}}
+{{#description}}
+    /* {{{.}}} */
+{{/description}}
+    @kotlinx.serialization.SerialName("{{{baseName}}}")
+    {{! Note that required properties may be nullable according to the OpenAPI specification. }}
+    {{>modelMutable}} {{{name}}}: {{#isEnum}}{{{classname}}}.{{{nameInPascalCase}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}}?{{/isNullable}}{{#defaultValue}} = {{^isNumber}}{{{defaultValue}}}{{/isNumber}}{{#isNumber}}{{{dataType}}}("{{{defaultValue}}}"){{/isNumber}}{{/defaultValue}}

@@ -36,22 +36,39 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class UpdateSampleRequest(
+    @kotlinx.serialization.SerialName("receiptId")
     val receiptId: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("sampleCode")
     val sampleCode: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("sampleName")
     val sampleName: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("model")
     val model: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("specification")
     val specification: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("grade")
     val grade: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("brand")
     val brand: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("manufacturer")
     val manufacturer: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("structuralPart")
     val structuralPart: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("representQuantity")
     val representQuantity: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("sampleQuantity")
     val sampleQuantity: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("batchNumber")
     val batchNumber: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("supplyUnit")
     val supplyUnit: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("arrivalDate")
     val arrivalDate: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("samplingDate")
     val samplingDate: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("ext")
     val ext: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
+    @kotlinx.serialization.SerialName("remark")
     val remark: kotlin.String? = null
 )
 {

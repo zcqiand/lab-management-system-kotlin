@@ -20,6 +20,7 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class SwitchTenantRequest(
+    @kotlinx.serialization.SerialName("tenantId")
     val tenantId: kotlin.String
 )
 {

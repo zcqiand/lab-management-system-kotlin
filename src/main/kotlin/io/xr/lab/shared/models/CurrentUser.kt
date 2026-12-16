@@ -23,9 +23,13 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class CurrentUser(
+    @kotlinx.serialization.SerialName("id")
     val id: kotlin.String,
+    @kotlinx.serialization.SerialName("username")
     val username: kotlin.String,
+    @kotlinx.serialization.SerialName("displayName")
     val displayName: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("roleCode")
     val roleCode: kotlin.String? = null
 )
 {

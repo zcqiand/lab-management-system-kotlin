@@ -20,6 +20,7 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class AuthLogoutRequest(
+    @kotlinx.serialization.SerialName("token")
     val token: kotlin.String
 )
 {

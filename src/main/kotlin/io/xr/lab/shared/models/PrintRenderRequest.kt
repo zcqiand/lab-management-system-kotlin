@@ -23,8 +23,10 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class PrintRenderRequest(
     /* 模板码（= 模板 PDF 文件名词干，如 \"105\"；未知 → 404 TEMPLATE_NOT_FOUND） */
+    @kotlinx.serialization.SerialName("templateCode")
     val templateCode: kotlin.String,
     /* 字段键值表：值 = string | number | (string|number)[]（值类型 A 案；boolean/null/object → 400） */
+    @kotlinx.serialization.SerialName("fields")
     val fields: kotlin.collections.Map<kotlin.String, PrintRenderRequestFieldsValue>
 )
 {

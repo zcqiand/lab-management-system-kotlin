@@ -22,8 +22,11 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class MaterialQualifiedRate(
+    @kotlinx.serialization.SerialName("total")
     val total: kotlin.Int,
+    @kotlinx.serialization.SerialName("pass")
     val pass: kotlin.Int,
+    @kotlinx.serialization.SerialName("rate")
     val rate: kotlin.Double
 )
 {

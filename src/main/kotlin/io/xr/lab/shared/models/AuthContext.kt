@@ -22,6 +22,7 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class AuthContext(
     /* 当前 auth 状态 */
+    @kotlinx.serialization.SerialName("state")
     val state: AuthState
 )
 {

@@ -1,0 +1,10 @@
+{{! 模板覆写：基于 openapi-generator 7.25.0 kotlin-server data_class_opt_var.mustache。
+  改动同 data_class_req_var.mustache（SerialName wire 名保真，理由见该文件注释）。
+  文件末行禁尾随换行（同该文件注释：逗号拼接面）。
+  注意：本注释内禁出现双大括号——mustache 注释遇之提前闭合，剩余散文会渲进产物。
+  上游升级时对 jar 内原版 diff 本文件复核。}}
+{{#description}}
+    /* {{{.}}} */
+{{/description}}
+    @kotlinx.serialization.SerialName("{{{baseName}}}")
+    {{>modelMutable}} {{{name}}}: {{#isEnum}}{{{classname}}}.{{{nameInPascalCase}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}? = {{{defaultValue}}}{{^defaultValue}}null{{/defaultValue}}

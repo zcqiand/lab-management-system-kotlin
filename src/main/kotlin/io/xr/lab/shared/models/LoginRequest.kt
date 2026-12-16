@@ -21,7 +21,9 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class LoginRequest(
+    @kotlinx.serialization.SerialName("username")
     val username: kotlin.String,
+    @kotlinx.serialization.SerialName("password")
     val password: kotlin.String
 )
 {

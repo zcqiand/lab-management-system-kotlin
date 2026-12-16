@@ -28,16 +28,22 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class FlowHistoryEntry(
     /* 动作类型 */
+    @kotlinx.serialization.SerialName("action")
     val action: FlowAction,
     /* 动作前阶段 */
+    @kotlinx.serialization.SerialName("from")
     val from: FlowStatus,
     /* 动作后阶段 */
+    @kotlinx.serialization.SerialName("to")
     val to: FlowStatus,
     /* 操作人 */
+    @kotlinx.serialization.SerialName("operator")
     val `operator`: kotlin.String,
     /* 动作时间 */
+    @kotlinx.serialization.SerialName("at")
     val at: kotlin.String,
     /* 退回/撤回原因 */
+    @kotlinx.serialization.SerialName("reason")
     val reason: kotlin.String? = null
 )
 {

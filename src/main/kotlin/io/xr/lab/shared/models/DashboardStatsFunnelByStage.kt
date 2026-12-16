@@ -25,11 +25,17 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class DashboardStatsFunnelByStage(
+    @kotlinx.serialization.SerialName("pending_collect")
     val pendingCollect: kotlin.Int,
+    @kotlinx.serialization.SerialName("received")
     val received: kotlin.Int,
+    @kotlinx.serialization.SerialName("testing")
     val testing: kotlin.Int,
+    @kotlinx.serialization.SerialName("reporting")
     val reporting: kotlin.Int,
+    @kotlinx.serialization.SerialName("reviewing")
     val reviewing: kotlin.Int,
+    @kotlinx.serialization.SerialName("issued")
     val issued: kotlin.Int
 )
 {

@@ -24,8 +24,10 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class BackendRegistry(
     /* 当前激活后端 */
+    @kotlinx.serialization.SerialName("active")
     val active: BackendId,
     /* 可切换列表(通常包含全部 4 个槽位) */
+    @kotlinx.serialization.SerialName("available")
     val available: kotlin.collections.List<BackendConfig>
 )
 {

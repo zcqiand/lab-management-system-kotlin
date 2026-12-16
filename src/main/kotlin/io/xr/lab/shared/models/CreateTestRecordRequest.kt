@@ -26,12 +26,19 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class CreateTestRecordRequest(
+    @kotlinx.serialization.SerialName("sampleId")
     val sampleId: kotlin.String,
+    @kotlinx.serialization.SerialName("parameterCode")
     val parameterCode: kotlin.String,
+    @kotlinx.serialization.SerialName("requirement")
     val requirement: kotlin.String,
+    @kotlinx.serialization.SerialName("result")
     val result: kotlin.String,
+    @kotlinx.serialization.SerialName("standardCode")
     val standardCode: kotlin.String? = null,
+    @kotlinx.serialization.SerialName("ext")
     val ext: kotlin.collections.Map<kotlin.String, kotlinx.serialization.json.JsonElement>? = null,
+    @kotlinx.serialization.SerialName("verdict")
     val verdict: kotlin.String? = null
 )
 {

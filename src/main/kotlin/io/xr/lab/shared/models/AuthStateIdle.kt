@@ -22,7 +22,9 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class AuthStateIdle(
+    @kotlinx.serialization.SerialName("kind")
     val kind: AuthStateIdle.Kind,
+    @kotlinx.serialization.SerialName("value")
     val `value`: AuthStateIdleValue
 )
 {

@@ -23,10 +23,13 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class AssignTaskRequest(
     /* 负责人 ID */
+    @kotlinx.serialization.SerialName("assigneeId")
     val assigneeId: kotlin.String? = null,
     /* 负责人姓名 */
+    @kotlinx.serialization.SerialName("assigneeName")
     val assigneeName: kotlin.String? = null,
     /* 计划检测日期 */
+    @kotlinx.serialization.SerialName("plannedTestDate")
     val plannedTestDate: kotlin.String? = null
 )
 {

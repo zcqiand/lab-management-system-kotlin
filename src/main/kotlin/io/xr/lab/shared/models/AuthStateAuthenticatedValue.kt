@@ -26,11 +26,16 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class AuthStateAuthenticatedValue(
+    @kotlinx.serialization.SerialName("kind")
     val kind: AuthStateAuthenticatedValue.Kind,
+    @kotlinx.serialization.SerialName("user")
     val user: CurrentUser,
+    @kotlinx.serialization.SerialName("tenant")
     val tenant: MyTenant,
+    @kotlinx.serialization.SerialName("permissions")
     val permissions: kotlin.collections.List<kotlin.String>,
     /* unix ms */
+    @kotlinx.serialization.SerialName("tokenExpiresAt")
     val tokenExpiresAt: kotlin.Long
 )
 {

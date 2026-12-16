@@ -160,8 +160,10 @@ class AuthSsoTest {
 
   // === callback（M01.F05.I03）===
 
+  // wire 名=shared 契约 snake_case（grant_type/redirect_uri，nextjs oracle 与 CT auth-write 同款）。
+  // 域切片批 Task 4 指纹：SerialName 模板修复前生成器折驼峰漏注解，测试曾钉 camelCase 假 wire。
   private val callbackBody =
-      """{"grantType":"authorization_code","code":"c1","redirectUri":"http://localhost:5201/cb","state":"s1"}"""
+      """{"grant_type":"authorization_code","code":"c1","redirect_uri":"http://localhost:5201/cb","state":"s1"}"""
 
   private fun happyMe() =
       FakeSaasMe(

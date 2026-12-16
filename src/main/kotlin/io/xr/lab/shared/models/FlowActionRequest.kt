@@ -25,12 +25,16 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class FlowActionRequest(
     /* 接样单 ID 列表 */
+    @kotlinx.serialization.SerialName("ids")
     val ids: kotlin.collections.List<kotlin.String>,
     /* 流程动作 */
+    @kotlinx.serialization.SerialName("action")
     val action: FlowAction,
     /* 操作人（写入流程历史） */
+    @kotlinx.serialization.SerialName("operator")
     val `operator`: kotlin.String,
     /* 退回/撤回原因 */
+    @kotlinx.serialization.SerialName("reason")
     val reason: kotlin.String? = null
 )
 {

@@ -22,8 +22,11 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class DashboardStatsReportOutputByStatus(
+    @kotlinx.serialization.SerialName("generated")
     val generated: kotlin.Int,
+    @kotlinx.serialization.SerialName("pending")
     val pending: kotlin.Int,
+    @kotlinx.serialization.SerialName("issued")
     val issued: kotlin.Int
 )
 {

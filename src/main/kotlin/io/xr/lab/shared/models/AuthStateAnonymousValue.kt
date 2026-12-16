@@ -20,6 +20,7 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class AuthStateAnonymousValue(
+    @kotlinx.serialization.SerialName("kind")
     val kind: AuthStateAnonymousValue.Kind
 )
 {

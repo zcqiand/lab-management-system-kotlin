@@ -24,8 +24,11 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class CurrentUserSession(
+    @kotlinx.serialization.SerialName("user")
     val user: CurrentUser,
+    @kotlinx.serialization.SerialName("tenants")
     val tenants: kotlin.collections.List<MyTenant>,
+    @kotlinx.serialization.SerialName("currentTenantId")
     val currentTenantId: kotlin.String? = null
 )
 {

@@ -29,16 +29,22 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class BackendConfig(
     /* 槽位标识,必须是 BackendId 之一 */
+    @kotlinx.serialization.SerialName("id")
     val id: BackendId,
     /* 显示名(MSW Mock / Next.js API / Spring Boot / ASP.NET Core) */
+    @kotlinx.serialization.SerialName("label")
     val label: kotlin.String,
     /* baseUrl 的展示值,例如 'http://localhost:5201/api' */
+    @kotlinx.serialization.SerialName("baseUrl")
     val baseUrl: kotlin.String,
     /* token 头:Bearer 走 Authorization,部分老后端用 X-Auth-Token */
+    @kotlinx.serialization.SerialName("authHeader")
     val authHeader: AuthHeaderKind,
     /* 能力矩阵 */
+    @kotlinx.serialization.SerialName("features")
     val features: BackendFeatures,
     /* SSO 回调路径(仅启用 SSO 的后端填写) */
+    @kotlinx.serialization.SerialName("ssoCallbackPath")
     val ssoCallbackPath: kotlin.String? = null
 )
 {

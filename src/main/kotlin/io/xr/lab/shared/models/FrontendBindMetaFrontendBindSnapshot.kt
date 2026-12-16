@@ -26,8 +26,11 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 @Serializable
 data class FrontendBindMetaFrontendBindSnapshot(
     /* 已废弃 (ADR-0014);保留以维持 BackendRegistry schema 在 openapi.yaml 里的可达性 */
+    @kotlinx.serialization.SerialName("registry")
     val registry: BackendRegistry,
+    @kotlinx.serialization.SerialName("authContext")
     val authContext: AuthContext,
+    @kotlinx.serialization.SerialName("tokenKeys")
     val tokenKeys: TokenStorageKeys
 )
 {

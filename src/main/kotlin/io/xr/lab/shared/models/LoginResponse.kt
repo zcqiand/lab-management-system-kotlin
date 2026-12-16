@@ -25,9 +25,13 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  */
 @Serializable
 data class LoginResponse(
+    @kotlinx.serialization.SerialName("token")
     val token: kotlin.String,
+    @kotlinx.serialization.SerialName("user")
     val user: CurrentUser,
+    @kotlinx.serialization.SerialName("tenants")
     val tenants: kotlin.collections.List<MyTenant>,
+    @kotlinx.serialization.SerialName("refreshToken")
     val refreshToken: kotlin.String? = null
 )
 {
