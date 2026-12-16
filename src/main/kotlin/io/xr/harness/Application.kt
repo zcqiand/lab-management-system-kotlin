@@ -23,6 +23,8 @@ import io.ktor.server.routing.routing
 import io.xr.lab.impl.AuthApiServiceImpl
 import io.xr.lab.impl.BadRequestError
 import io.xr.lab.impl.ConfigUserDirectory
+import io.xr.lab.impl.ContractRepository
+import io.xr.lab.impl.ContractsApiServiceImpl
 import io.xr.lab.impl.HttpSaasAuthClient
 import io.xr.lab.impl.HttpSaasMeClient
 import io.xr.lab.impl.InvalidCredentialsError
@@ -36,7 +38,9 @@ import io.xr.lab.impl.SaasMeClient
 import io.xr.lab.impl.SaasUpstreamError
 import io.xr.lab.impl.SnapshotCache
 import io.xr.lab.impl.UnauthorizedClientError
+import io.xr.lab.impl.contractsRepository
 import io.xr.lab.shared.api.AuthApi
+import io.xr.lab.shared.api.ContractsApi
 import io.xr.lab.shared.infrastructure.AppDelegates
 import io.xr.lab.shared.infrastructure.BadParameterException
 import io.xr.lab.shared.infrastructure.BigDecimalJsonSupport
@@ -48,7 +52,8 @@ import java.net.URI
 import kotlinx.serialization.json.Json
 
 /**
- * 组合根：基础件装配 + delegates 挂载（ADR-0047）。测试注入 fake 客户端（mock-friendly 无网）；未挂载的 9 个 API 走接口默认
+ * 组合根：基础件装配 + delegates 挂载（ADR-0047）。测试注入 fake 客户端/fake repo（mock-friendly 无网无库——contracts 的 R2DBC
+ * 真连接只在默认参数路径构造）；未挂载的其余域 API （samples/receipts/summary/test-records/frontend-bind-meta/print）走接口默认
  * 500——显式未实现（决策 2）。
  */
 fun Application.harnessModule(
@@ -56,6 +61,7 @@ fun Application.harnessModule(
     saasAuth: SaasAuthClient = HttpSaasAuthClient(cfg),
     saasMe: SaasMeClient = HttpSaasMeClient(cfg),
     directory: ConfigUserDirectory = ConfigUserDirectory(),
+    contracts: ContractRepository = contractsRepository(cfg.databaseUrl),
 ) {
   val jwt = JwtIssuer(cfg.jwtSigningKey, cfg.jwtIssuer, cfg.jwtTtlSeconds, cfg.jwtRefreshTtlSeconds)
   val menuCache = SnapshotCache.create<List<MenuNode>>()
@@ -81,6 +87,7 @@ fun Application.harnessModule(
                   menuCache,
                   membershipCache,
               ),
+          contractsApiDelegate = ContractsApiServiceImpl(jwt, contracts),
       )
   )
   routing {
@@ -98,6 +105,8 @@ fun Application.harnessModule(
     // 改 build.gradle 依赖与本注释、api-docs/index.html 两处引用。
     staticResources("/swagger-ui", "META-INF/resources/webjars/swagger-ui-dist")
     AuthApi()
+    // M02.F01 合同管理（域切片批 Task 1）：delegates 槽 + impl 缝见 AppDelegates/ContractsApiServiceImpl
+    ContractsApi()
   }
 }
 

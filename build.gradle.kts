@@ -50,11 +50,13 @@ dependencies {
   testImplementation("org.junit.platform:junit-platform-launcher")
   // 实体层（ADR-0046 DB-First）：exposed-bom 收口禁裸写版本；r2dbc 驱动 BOM 外钉 exact。
   // core=Table DSL；kotlin-datetime=timestamp/date 系（包名 v1.datetime，无 .kotlin 段）；
-  // json=jsonb；r2dbc=Phase 3 挂 Ktor 协程。
+  // json=jsonb；r2dbc=Exposed 1.x suspend 事务缝（suspendTransaction，域切片批 Task 1 接线）；
+  // 驱动=r2dbc-postgresql。
   implementation(platform("org.jetbrains.exposed:exposed-bom:1.5.1"))
   implementation("org.jetbrains.exposed:exposed-core")
   implementation("org.jetbrains.exposed:exposed-kotlin-datetime")
   implementation("org.jetbrains.exposed:exposed-json")
+  implementation("org.jetbrains.exposed:exposed-r2dbc")
   implementation("org.postgresql:r2dbc-postgresql:1.1.3.RELEASE")
 }
 

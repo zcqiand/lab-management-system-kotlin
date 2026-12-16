@@ -14,3 +14,15 @@ fun requireBearer(call: RoutingCall, jwt: JwtIssuer): Claims {
   }
   return jwt.verify(header.removePrefix("Bearer ").trim())
 }
+
+/**
+ * 域 op 租户收口缝（M02+ 域 impl 每个读/写 op 在 requireBearer 之后取）：租户过滤只吃 token 的 tenant_id claim，缺失即 401——禁
+ * demo 目录/字面量兜底（L0.no_fallback "TENANT-001" 规则；ADR-0019 身份字段禁兜底同源）。
+ */
+fun requireTenantId(claims: Claims): String {
+  val tenantId = claims.get("tenant_id") as? String
+  if (tenantId.isNullOrBlank()) {
+    throw InvalidCredentialsError("tenant_id claim required")
+  }
+  return tenantId
+}

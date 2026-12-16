@@ -11,6 +11,21 @@
 
 ## [Unreleased]
 
+- feat(impl): **M02.F01 合同管理五 op 落地——ktor 域切片批 Task 1（2026-12-16，REQ-2026-046
+  大切片批方案 A 第二仓）**——数据缝 `impl/Db.kt`（ContractRepository 接口 + PageResult +
+  DATABASE_URL→r2dbc URL 转换 + 组合根默认装配懒建）+ 真实现 `impl/ExposedRepos.kt`
+  （Exposed 1.5.1 + r2dbc-postgresql suspendTransaction 协程缝；21 列 insert/copy 全列
+  text，timestamp ISO-8601 字符串，idx_contracts_tenant_code 撞键 23505→400）+
+  `impl/ContractsApiServiceImpl.kt`（delegate 三钉：永不直接 respond / 每 op 首行
+  requireBearer / 租户收口 requireTenantId 只吃 token tenant_id claim 缺失即 401，
+  list envelope 四键 page/pageSize/total/items，page=1/pageSize=20 nextjs oracle 同款，
+  必填 6 项缺失→400 逐字段点名，未知 id→404 NOT_FOUND，重复删→404）+ Security.kt
+  requireTenantId 缝 + 组合根 ContractsApi() 挂载 + `exposed-r2dbc` 依赖（BOM 1.5.1 同
+  org 同 BOM，非新增三方件）。TDD 11 测试（list×3+租户/缺失 claim 401 边界×2、detail×2、
+  create×1、update×2、delete 幂等×1）@Fn 锚 M02.F01.I01-I05 全 trace；
+  镜像树 M02/M02.F01/I01-I05 登记（tree_change mirror 免批，REQ-2026-046）。
+  gate L0-L5 全绿。兄弟仓同步清单：saas-django（Task 2 同批进行中）、contract-test 仓
+  kotlin 断言面随本批接线（Task 6，另笔）。
 - fix(kotlin): HttpSaasClients 出站 HttpClient 钉 HTTP_1_1（2026-12-15，REQ-2026-046
   baseline 批 Task 12，2026-12-15 人裁授权）——JDK 21 java.net.http.HttpClient 默认
   HTTP_2 对明文 HTTP 首请求发 h2c upgrade，Node（saas nextjs IdP）无 upgrade listener

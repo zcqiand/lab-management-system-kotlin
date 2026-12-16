@@ -30,6 +30,7 @@
 |---|---|---|---|
 | M00 | 基础会话 | 当前用户会话 + 登录选租户（镜像 SSOT lab shared 树） | 已上线 |
 | M01 | （待填） | | 规划 |
+| M02 | 资源管理 | 合同管理 | 开发中 |
 
 ---
 
@@ -85,6 +86,26 @@
 | M01.F05.I02 | SSO 跳转 | 接口 | 前端+后端 | GET /api/auth/sso/authorize：RFC 6749 §10.12 标准 state（前端生成、原样透传 saas 回显、前端比对），forward saas POST /api/v1/oauth/authorize 拿 code | 已上线 |
 | M01.F05.I03 | SSO 回调 | 接口 | 前端+后端 | POST /api/auth/sso/callback:saas POST /api/v1/oauth/token 用一次性 code 换 token,再 /me/whoami + /me/tenants 拿 user,membership 信 saas;首次 SSO 按 email upsert 到 lab directory;state 校验在前端回跳比对 | 已上线 |
 | M01.F05.I04 | 刷新 token | 接口 | 前端+后端 | POST /api/auth/refresh:lab refresh token 是 HS256 JWT(typ=refresh),内嵌 saas refresh token;调 saas POST /api/v1/oauth/token grantType=refresh_token 续,再签新 lab JWT | 已上线 |
+
+## M02 资源管理（镜像 SSOT lab shared 树）
+
+> 域切片批 Task 1（REQ-2026-046，大切片批 spec docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md）：
+> M02.F01 合同管理五 op 落地（ktor contracts 域，Exposed+R2DBC 数据缝）。I 状态照 SSOT shared 树登记
+> （I04 更新在 shared 侧为开发中，随 SSOT 照录）。
+
+| 功能 ID | 功能名称 | 说明 | 状态 |
+|---|---|---|---|
+| M02.F01 | 合同管理 | 合同 CRUD、工程信息维护 | 开发中 |
+
+### M02.F01 合同管理
+
+| 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
+|---|---|---|---|---|---|
+| M02.F01.I01 | 合同列表 | 接口 | 前端+后端 | GET /api/contracts?keyword=&status=：按 tenant 收口 + 2 过滤，返回 Contract[] | 已上线 |
+| M02.F01.I02 | 合同详情 | 接口 | 前端+后端 | GET /api/contracts/{id}：404 if 不存在 | 已上线 |
+| M02.F01.I03 | 创建合同 | 接口 | 前端+后端 | POST /api/contracts：code/clientUnit/projectName/constructionUnit/witnessUnit/witness 必填，status 默认 ACTIVE | 已上线 |
+| M02.F01.I04 | 更新合同 | 接口 | 前端+后端 | PUT /api/contracts/{id}：PATCH 语义 | 开发中 |
+| M02.F01.I05 | 删除合同 | 接口 | 前端+后端 | DELETE /api/contracts/{id}：204；如果有接样引用 FK RESTRICT 拒 | 已上线 |
 
 ---
 
