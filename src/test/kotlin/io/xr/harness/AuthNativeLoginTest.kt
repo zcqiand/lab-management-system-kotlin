@@ -161,13 +161,15 @@ class AuthNativeLoginTest {
     // displayName 空串回退链：displayName→username→email→未知用户（空串 falsy，不是 null 判断）
     assertEquals("alice", dto.user.displayName)
     assertEquals("admin", dto.user.roleCode) // 首租户 roleIds[0]
-    assertEquals(listOf("TENANT-001"), dto.tenants.map { it.tenantId }) // removed 已滤
+    // T5 会话面 key 语义：tenants[].tenantId==code==富化 tenantKey（原钉 UUID 形 TENANT-001 是
+    // 分歧方，spec B 类定性后修测试钉正确语义——非迁就）
+    assertEquals(listOf("city-lab"), dto.tenants.map { it.tenantId }) // removed 已滤
     assertEquals("city-lab", dto.tenants.single().code) // 富化命中
     assertEquals("市住建工程质量检测中心", dto.tenants.single().name)
-    // lab 自家 JWT：claims 可验、tenant_id=saas currentTenantId
+    // lab 自家 JWT：claims 可验、tenant_id=key 形（域过滤按 claim 对 lab 表 tenant_id text 列）
     val claims = jwt.verify(dto.token)
     assertEquals("saas-u-1", claims.subject)
-    assertEquals("TENANT-001", claims.get("tenant_id", String::class.java))
+    assertEquals("city-lab", claims.get("tenant_id", String::class.java))
     // Review Focus 5：refresh 恒 dev-placeholder，不透传 saas 值
     assertTrue(
         dto.refreshToken?.isNotBlank() == true && dto.refreshToken != "saas-rt-must-not-leak"

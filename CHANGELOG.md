@@ -11,6 +11,24 @@
 
 ## [Unreleased]
 
+- feat(auth): **会话面 tenantId UUID→key 语义（lab 会话面一律 tenantKey 形）——ktor
+  域切片批 Task 5（2026-12-16，REQ-2026-046 大切片批方案 A 第二仓）**——spec B 类定性
+  kotlin 是分歧方后落地：saas IdP 面发 UUID、平台租户富化表持 tenantKey，选择点改
+  key 语义——doLogin session 选择（`tenantKeyOf(saasLogin.currentTenantId, nameById)`
+  解析进 JWT claim tenant_id）+ tenantsFromLogin / tenantsFrom 出站行 tenantId=code=key
+  （富化 miss 降级原值，与 code/name 降级同链，不新增兜底）+ switch-tenant 按 key 命中
+  （tenantId/code 双匹配覆盖快照 miss 目录 demo 行）+ me currentTenantId 经缓存行/claim
+  自然落 key。**出站 saas 面保留 UUID**（Ruling：HttpSaasClients.token 的 tenantId 参数与
+  LAB_SAAS_DEFAULT_TENANT_ID 不动，saas IdP 认 UUID；两值并存语义 .env.example 注记）。
+  Task 1-4 域过滤从此按 claim=key 命中 shared 种子 lab 表 tenant_id text 列（"acme"）。
+  claim 缺失/不可解析（非 String）→ 401 不回退 demo 目录（T1 requireTenantId seam 钉死，
+  Review Focus 2）。TDD 6 新测试（AuthTenantKeyTest；RED 证据：4 语义红
+  expected [acme, beta] but was [TENANT-001, TENANT-002] / claim acme vs TENANT-001 /
+  switch key 404 vs UUID 200 在案 → 6/6 绿）+ 全量 139 测试绿；既有 AuthNativeLoginTest
+  两处 UUID 断言改钉 key 形（修测试钉正确语义，非迁就）。@Fn 复用既有行 M01.F05.I06 /
+  M00.F01.I01 / M00.F02.I01，fn map 零新增行不动树。SSO callback claim 选择点未动
+  （Task 6 面，dispatch 围栏）；tenantKeyOf 富化 miss 降级已覆盖 refresh/SSO 链出站行。
+
 - feat(impl): **M05 数据统计 summary/stats 两 op 落地（报告汇总 + 仪表盘统计）——ktor
   域切片批 Task 4（2026-12-16，REQ-2026-046 大切片批方案 A 第二仓）**——数据缝
   `impl/Db.kt` 扩 SummaryRepository（summaryRows 租户过滤+类别精确过滤、statsBundle

@@ -57,6 +57,18 @@ private fun firstNonEmpty(vararg values: String?): String =
 private fun urlEncode(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8)
 
 /**
+ * T5 会话面 tenant key 语义（大切片批 Task 5；spec B 类已定性 kotlin 是分歧方）：saas IdP 面发 UUID， 平台租户富化表持
+ * tenantKey——lab 会话面（JWT claim tenant_id / tenants[].tenantId / me currentTenantId / switch-tenant
+ * 匹配）一律 key，Task 1-4 域过滤按 claim=key 对 lab 表 text 列 （shared 种子真值 "acme"）。富化 miss 降级原值（与 code/name
+ * 降级同链，不新增兜底语义）。 出站 saas 面保留 UUID（Ruling：HttpSaasClients.token 的 tenantId 与
+ * LAB_SAAS_DEFAULT_TENANT_ID 不动，saas IdP 认 UUID）。
+ */
+private fun tenantKeyOf(
+    uuid: String?,
+    nameById: Map<String, SaasPlatformTenant>,
+): String? = uuid?.let { id -> nameById[id]?.tenantKey?.takeIf { it.isNotEmpty() } ?: id }
+
+/**
  * 登录/会话全链 op（native-login + 已废弃 login 同链 + logout + me + switch-tenant + menus + permissions +
  * refresh + SSO authorize/callback）。 登录语义镜像 fastapi auth_impl（spec §4）。
  */
@@ -116,8 +128,11 @@ class AuthApiServiceImpl(
     val user = resolveUser(claims)
     val tenantId = switchTenantRequest.tenantId
     val known = membershipCache.get(user.id) ?: directory.tenantsOf(user.username)
+    // 会话面按 key 命中（T5）：membership 行 tenantId 已是 key 形；code 兜同值匹配覆盖目录
+    // demo 行（快照 miss 分支 tenantId 仍 UUID 形字面量）——不回退、不双兼容 UUID 形
     val target =
-        known.firstOrNull { it.tenantId == tenantId } ?: throw NotFoundError("Tenant not found")
+        known.firstOrNull { it.tenantId == tenantId || it.code == tenantId }
+            ?: throw NotFoundError("Tenant not found")
     // 命中换发：新 access 带 tenant_id=目标；saas refresh 不透传（第 4 参 null→placeholder）
     return session(user, target.tenantId, known, null)
   }
@@ -258,7 +273,9 @@ class AuthApiServiceImpl(
     // 空即空，禁回落 demo 字面量，suite-hard-rules §3 同族）
     return session(
         user,
-        saasLogin.currentTenantId ?: tenants.firstOrNull()?.tenantId,
+        // 会话面 key 语义（T5）：saas 面发的 UUID 经富化表解析成 tenantKey 进 JWT claim——
+        // Task 1-4 域过滤按 claim 对 lab 表 tenant_id text 列（shared 种子 "acme"）
+        tenantKeyOf(saasLogin.currentTenantId, nameById) ?: tenants.firstOrNull()?.tenantId,
         tenants,
         null,
     )
@@ -305,9 +322,11 @@ class AuthApiServiceImpl(
           .filter { it.tenantId.isNotEmpty() && it.status != SAAS_STATUS_REMOVED }
           .map { t ->
             val enriched = nameById[t.tenantId]
+            val key = tenantKeyOf(t.tenantId, nameById) ?: t.tenantId
             MyTenant(
-                tenantId = t.tenantId,
-                code = enriched?.tenantKey?.takeIf { it.isNotEmpty() } ?: t.tenantId,
+                // 会话面 key 语义：tenantId==code==key（T5；UUID 仅 saas IdP 面内部流转）
+                tenantId = key,
+                code = key,
                 name = enriched?.name?.takeIf { it.isNotEmpty() } ?: t.tenantId,
                 roleIds = t.roleIds.toList(),
             )
@@ -349,7 +368,10 @@ class AuthApiServiceImpl(
       directory.findByEmail(saasUser.email)
           ?: directory.upsert(saasUser.id, saasUser.email, saasUser.displayName, "viewer")
 
-  /** membership 行 → MyTenant（refresh/SSO 链；富化命中替换 code/name，miss 降级 tenantId）。 */
+  /**
+   * membership 行 → MyTenant（refresh/SSO 链；富化命中替换 tenantId/code/key 形 + name，miss 降级 原 tenantId——会话面
+   * key 语义与登录链同构，T5）。
+   */
   private fun tenantsFrom(
       memberships: List<SaasTenantMembership>,
       nameById: Map<String, SaasPlatformTenant>,
@@ -358,9 +380,10 @@ class AuthApiServiceImpl(
           .filter { it.tenantId.isNotEmpty() }
           .map { m ->
             val enriched = nameById[m.tenantId]
+            val key = tenantKeyOf(m.tenantId, nameById) ?: m.tenantId
             MyTenant(
-                tenantId = m.tenantId,
-                code = enriched?.tenantKey?.takeIf { it.isNotEmpty() } ?: m.tenantId,
+                tenantId = key,
+                code = key,
                 name = enriched?.name?.takeIf { it.isNotEmpty() } ?: m.tenantId,
                 roleIds = m.roleIds.toList(),
             )
