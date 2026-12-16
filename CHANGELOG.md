@@ -11,6 +11,24 @@
 
 ## [Unreleased]
 
+- ci(contract-baseline): **contract-baseline job 接线 + 镜像 GA 翻转收官（Task 7，2026-12-16，
+  REQ-2026-046）**——① **ci.yml 接入 contract-baseline job**（lab-laravel 64e6822 正典机械
+  替换）：真 lab-nextjs :5201 oracle + 本仓 :5209 installDist 起服（`./gradlew installDist` +
+  `build/install/*/bin/*`），四服全起（saas IdP :5101 + lab-nextjs :5201 + rules :5214 真服 +
+  本仓 :5209），PG16 service 两库 lab_p2_test + saas_ct_test（uuid-ossp 双库显式启用），
+  本仓 16 键 fail-fast 全集 job 级显式注入（.env.test 口径，DATABASE_URL 单串无 ?schema=public），
+  `deploy.needs: [test, contract-baseline]`（deploy 本体 tag-only 不变）。首航二连指纹：
+  run 49729088994 红（installDist 漏 `chmod +x gradlew`——test job 有、cb job 漏，Windows 侧
+  提交的 gradlew 无执行位，Permission denied 126）；修后 run 49729587651 **test +
+  contract-baseline 双绿**（deploy tag-only 正确 skip）。② **镜像 GA 翻转收官**：wave ②
+  M05.F01.I01/I03/I04 规划→开发中（2 枚令牌）+ wave ③ 六 I 级→已上线（M02.F01.I04 /
+  M03.F01.I05、M03.F03.I05、M05.F01.I01/I03/I04；4 枚令牌分节单笔一写一焚，
+  免批凭 REQ-2026-046 §5 人工验收记录 + CT live 0 failed）；REQ-2026-046 落盘
+  docs/requirements/。③ **CT 收官复跑**（CONTRACT_TARGETS=nextjs,kotlin + CONTRACT_RULES_
+  TARGET=rules，四通道 live）：**400 passed / 10 skipped / 0 failed**，trace mode=live。
+  gate L0-L5 exit 0。④ **fn map 缺口在案挂人批**：scripts/family_fn_maps/
+  lab-management-system-kotlin.json 仅 13 条 auth-era 行，五域 ~46 行缺——grep-only 复核
+  （模型不代写），待人补。
 - fix(api): **收官 CT 复跑 5 红双面清偿（Task 7，2026-12-16，REQ-2026-046）**——五域挂载
   后 write 套件转 live 暴露两分歧：① **PUT 契约外键 400 抢跑存在性检查**——kotlinx 默认
   严格解码把 CT 探针 PUT `{clientName|spec|data.value|inspectorUserId}`（oracle nextjs 对
@@ -155,9 +173,9 @@
   直接毁 socket → 502 SAAS_UNAVAILABLE「header parser received no bytes」（baseline
   盘点指纹；出站 saas IdP 全是明文 HTTP）。一行修 `.version(HTTP_1_1)`，gate L0-L5 全绿；
   live 复跑实证登录链修复（POST /api/auth/login 200 真 token，修前全 502）。
-  **contract-baseline CI 接线未落**：CT 复跑（CONTRACT_TARGETS=nextjs,kotlin + rules 通道）
-  43 failed 全为 kotlin 侧未挂路由/形状分歧（本仓仅 Auth 实装，五域 API 未挂 + tenantId
-  key 语义分歧 + sso/authorize 400），「绿则接线」条件不满足，接线随域切片批另起。
+  **contract-baseline CI 接线条件已清偿（2026-12-16 Task 7 收官，见 [Unreleased] 顶部
+  ci(contract-baseline) 条目）**：彼时 43 failed 全为 kotlin 侧未挂路由/形状分歧，「绿则接线」
+  条件不满足挂账另起；大切片批五域挂载 + CT live 0 failed 后接线落地，双闸首航绿。
 - chore(gen-shared): M06/M04 drop 过滤接入 + openapi.yaml 镜像格式归一（REQ-2026-044 批④ ADR-0062 SSOT 回归 shared，2026-12-14）——shared 6b5b6a4 全量 spec 复活 M06/M04 面，本仓 gen 源改经家族单一 filter（shared scripts/codegen/filter-openapi.py --drop-tags 8 tag）裁回批②摘面形状；src/main/resources/api-docs/openapi.yaml（verbatim yaml 拷贝件）随 PyYAML 发射器一次性格式归一（语义相等在案）。gate L0-L5 全绿（50 测试）。兄弟仓同步：8 后端栈同形状同批，swift/android/harmonyos 不进过滤波。
 - feat(contract)!: **M06/M04 接口面摘除——检测能力/基础数据全域收敛 rules 仓**（REQ-2026-044 批②，ADR-0061 2026-12-13 人裁）：本仓为纯生成面摘除——gen-shared.sh 重生成摘 16 组 `api/*{Api,Delegate}.kt`（Calc/CalculationMethods/InspectionCatalog/InspectionDictionary/ParamInterfaces/ReportNameInterfaces/ReportNames/TechnicalRequirements × Api+Delegate）+ `shared/models/` 域模型 ~70 件 + `Paths.kt` 域常量 + AppDelegates/Delegates 装配收缩 + openapi.yaml 镜像；`entity/Inspection*Table.kt` 20 张 DB-First 脚手架表摘除（git rm；ContractsTable/SampleReceiptsTable/SamplesTable/TestRecordsTable 四张保留，inspection_specialty_code 列照 DB 实况留壳）。本仓仅 Auth 实装，无 M06/M04 impl/测试可摘；**镜像树本无 M06/M04 行（auth-only 登记），descope 提案 N/A**（对照 fastapi 17 行/rails 72 行镜像）。clean 编译+测试 50/50 绿（AuthNativeLogin 11/AuthRefresh 6/AuthSession 12/AuthSso 5/DocSurface 4/FnAnnotationSmoke 1/HarnessModule 2/Infra 4/JwtVerifyMatrix 4/OutboundTimeout 1），门 L0-L5 exit 0。兄弟仓同步清单：laravel/go/django 同批照单回放（同批推进中）。
 
