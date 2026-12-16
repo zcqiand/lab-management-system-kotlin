@@ -276,11 +276,13 @@ class AuthApiServiceImpl(
         )
     // 步骤 5：服务账号菜单快照（失败不阻塞登录；miss 时 Phase 5 menus 503）
     cacheMenusWithServiceAccount(user.id)
-    // 步骤 6：membership 快照 + 目录 upsert（email 缺失降级 username 作键）
+    // 步骤 6：membership 快照 + 目录 upsert（5.120 家族裁定镜像 fastapi auth_impl:143：
+    // upsert 第二参兼作键与 username，首选 username——email-first 曾让 me 报 email 而
+    // login 报 username，CT auth-me 全等面分歧；email 缺失才降级）
     membershipCache.put(user.id, tenants)
     directory.upsert(
         user.id,
-        firstNonEmpty(saasUser?.email, user.username),
+        firstNonEmpty(user.username, saasUser?.email),
         user.displayName,
         user.roleCode,
     )

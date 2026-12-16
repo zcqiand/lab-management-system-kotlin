@@ -93,7 +93,19 @@ fun Application.harnessModule(
 
   // decimal 支撑件注线（2026-12-13 techreq decimal 契约批，queue 件 2 lab-kotlin，镜像 android）：
   // 生成区 BigDecimal 字段经文件级 UseContextualSerialization 兜底到本 module 的 contextual serializer
-  install(ContentNegotiation) { json(Json { serializersModule = BigDecimalJsonSupport.module }) }
+  // ignoreUnknownKeys：CT write 探针面（oracle nextjs 对契约外键不 400，死 id 恒 404——
+  // sample-receipts-write/samples-write/test-records-write PUT
+  // {clientName|spec|data.value|inspectorUserId}
+  // 形状）；kotlinx 默认严格解码曾把 PUT 契约外键打成 400 抢在存在性检查之前。只放行未知键，
+  // 不放松类型/必填校验。
+  install(ContentNegotiation) {
+    json(
+        Json {
+          ignoreUnknownKeys = true
+          serializersModule = BigDecimalJsonSupport.module
+        }
+    )
+  }
   // 生成区 AuthApi 用 typed routing（post<Paths.…>），必须装 Resources 插件
   // （saas Phase 3 教训：缺它 = MissingApplicationPluginException 500）
   install(Resources)

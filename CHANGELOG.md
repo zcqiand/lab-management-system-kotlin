@@ -11,6 +11,18 @@
 
 ## [Unreleased]
 
+- fix(api): **收官 CT 复跑 5 红双面清偿（Task 7，2026-12-16，REQ-2026-046）**——五域挂载
+  后 write 套件转 live 暴露两分歧：① **PUT 契约外键 400 抢跑存在性检查**——kotlinx 默认
+  严格解码把 CT 探针 PUT `{clientName|spec|data.value|inspectorUserId}`（oracle nextjs 对
+  契约外键不 400、死 id 恒 404）打成 400，sample-receipts-write/samples-write/
+  test-records-write 四 case 假红。修复=ContentNegotiation `ignoreUnknownKeys = true`
+  （只放行未知键，类型/必填校验不放松）。② **me username 报 email**——目录 upsert
+  email-first 与 login 报 username 不自洽（CT auth-me 全等面），回 5.120 家族裁定
+  （fastapi auth_impl:143 正典）：upsert 第二参首选 username、email 缺失才降级。TDD 2 新
+  测试（AuthSessionTest `me after password login reports saas username not email` +
+  ReceiptsApiTest `update tolerates unknown body keys - dead id still 404`；RED 证据
+  2/2 红在案）→ 全量绿；CT 复跑 0 failed（395 passed）。@Fn 复用既有行
+  M00.F01.I01 / M03.F01.I04，fn map 零新增行不动树；生成区零 touch，无契约变更。
 - fix(auth): **SSO callback session 选择点 key 化——UUID claim 经 tenantKeyOf 走富化表
   （Task 6 范围扩展 / Task 5 carry，2026-12-16，REQ-2026-046 大切片批方案 A 第二仓）**——
   Task 5 收口了 doLogin/tenantsFrom/switch-tenant/me 四个选择点，SSO callback 漏网：

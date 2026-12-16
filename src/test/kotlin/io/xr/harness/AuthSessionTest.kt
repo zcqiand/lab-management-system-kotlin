@@ -194,6 +194,26 @@ class AuthSessionTest {
 
   @Test
   @Fn(["M00.F01.I01"])
+  fun `me after password login reports saas username not email - 5dot120`() {
+    // 5.120 家族裁定镜像（fastapi auth_impl:143）：目录 upsert 第二参兼作键与 username
+    // 首选 username——email-first 曾让 me 报 email 而 login 报 username（CT auth-me 全等面）。
+    val (status, body) =
+        withApp(FakeSaasAuth(login = twoTenantLogin), FakeSaasMe()) { client ->
+          val token = client.loginForToken()
+          client.getJson("/api/auth/me", token)
+        }
+    assertEquals(HttpStatusCode.OK, status)
+    val username =
+        Json.parseToJsonElement(body)
+            .jsonObject["user"]!!
+            .jsonObject["username"]!!
+            .jsonPrimitive
+            .content
+    assertEquals("alice", username)
+  }
+
+  @Test
+  @Fn(["M00.F01.I01"])
   fun `me claim tenant wins over directory default`() {
     // demo 用户（目录直查 USER-A）+ token claim TENANT-002 + 无快照 → 目录兜底分支，claim 优先实证
     val token = jwt.issue("USER-A", "TENANT-002")

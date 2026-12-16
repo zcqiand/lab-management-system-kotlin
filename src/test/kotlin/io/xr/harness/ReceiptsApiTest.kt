@@ -662,6 +662,20 @@ class ReceiptsApiTest {
     assertEquals("NOT_FOUND", json(body)["code"]!!.jsonPrimitive.content)
   }
 
+  @Test
+  @Fn(["M03.F01.I04"])
+  fun `update tolerates unknown body keys - dead id still 404`() {
+    // CT sample-receipts-write 探针面（oracle nextjs 对契约外键不 400，死 id 恒 404）：
+    // kotlinx 默认严格解码曾把 PUT {clientName}（契约外键）打成 400——
+    // ContentNegotiation ignoreUnknownKeys 对齐家族宽容面。
+    val (status, body) =
+        withApp(FakeReceiptRepo()) {
+          it.putJson("/api/receipts/dead", """{"clientName":"ct-x"}""", token = token("acme"))
+        }
+    assertEquals(HttpStatusCode.NotFound, status)
+    assertEquals("NOT_FOUND", json(body)["code"]!!.jsonPrimitive.content)
+  }
+
   // === delete（M03.F01.I05，开发中行仍挂 ID）===
 
   @Test
