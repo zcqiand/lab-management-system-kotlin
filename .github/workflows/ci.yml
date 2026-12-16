@@ -309,7 +309,9 @@ jobs:
           echo "::error::lab-rules :5214 探活超时"; tail -50 /tmp/lab-rules.log; exit 1
       # ── 本仓起服（DB-First 无迁移，lab shared 已 migrate+seed 完毕）────────
       - name: Build installDist (gradle，无 daemon)
-        run: ./gradlew --no-daemon installDist
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon installDist
       # 起服继承 job 级 env 全 16 键（.env.test 全集口径）；bin 脚本名=rootProject.name=
       # rootDir.name，glob 兜路径形状变化
       - name: Start kotlin :5209 + health probe
