@@ -11,6 +11,26 @@
 
 ## [Unreleased]
 
+- feat(impl): **M05 数据统计 summary/stats 两 op 落地（报告汇总 + 仪表盘统计）——ktor
+  域切片批 Task 4（2026-12-16，REQ-2026-046 大切片批方案 A 第二仓）**——数据缝
+  `impl/Db.kt` 扩 SummaryRepository（summaryRows 租户过滤+类别精确过滤、statsBundle
+  receipts+合同/样品 count+码表 code→summaryName）+ 真实现 `impl/ExposedRepos.kt` 扩
+  ExposedSummaryRepository（手写区只读 Exposed Table `inspection_report_names`，镜像
+  nextjs buildMaterialMap；orderBy id ASC 家族约定）+ `impl/SummaryApiServiceImpl.kt`
+  （delegate 三钉同 contracts：永不直接 respond / 每 op 首行 requireBearer / 租户收口只吃
+  claim 缺失即 401；六列/summaryName 模板/材料关键词/漏斗与合格率语义逐字镜像 nextjs
+  oracle）+ 组合根 SummaryApi() 挂载（harnessModule 9 参数缝）。**wire 保真修复**：kotlin
+  生成器折 snake_case 不落 SerialName（pending_collect→pendingCollect wire 漂移实锤）——
+  `scripts/openapi-templates/data_class_{req,opt}_var.mustache` 两模板覆写加
+  @SerialName(baseName)，regen 65 model 全量落注解；**fold-in 指纹**：AuthSsoTest 曾钉
+  camelCase 假 wire（grantType/redirectUri），契约真形 grant_type/redirect_uri 由 CT 与
+  nextjs 双源核实后测试修正（生成器缺口被修复暴露的历史漂移，非新伤）。TDD 14 测试
+  （RED 证据：delegates 槽挂载但 delegate null→APINotImplemented 500，13/13 红 26 断言在
+  案 → 14/14 绿）@Fn 锚 M05.F01.I01/I03/I04/I06 全 trace（I02 仅前端 / I05 witnessStats
+  本仓契约面外不锚定）；镜像树 M05 总览行 + M05.F01 段 + I01-I06 登记（tree_change
+  mirror 免批两轮授权，REQ-2026-046，令牌一写一焚在案；拆轮理由：总览行与模块段两处
+  不相邻）。gate L0-L5 全绿。fn map 拟加行已列报告待人批落笔（suite scripts/ 受保护，
+  模型不可写）。兄弟仓同步清单：contract-test 仓 kotlin 断言面随本批接线（Task 6，另笔）。
 - feat(impl): **M03 接样单域 14 op 全落地（CRUD I01-I06 + 7 阶段全 act + 任务分配 + history）——ktor
   域切片批 Task 3（2026-12-16，REQ-2026-046 大切片批方案 A 第二仓）**——数据缝 `impl/Db.kt` 扩
   ReceiptRepository（8 方法 seam：listPage 三态 filter/keyword/分页、setTask、actForStage、

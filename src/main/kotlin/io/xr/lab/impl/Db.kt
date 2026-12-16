@@ -238,3 +238,47 @@ fun testRecordRepository(databaseUrl: String): TestRecordRepository =
 
 fun receiptRepository(databaseUrl: String): ReceiptRepository =
     ExposedReceiptRepository(sharedR2dbcDatabase(databaseUrl))
+
+/**
+ * summary 域行投影（M05.F01；域切片批 Task 4）。 字段面 = nextjs oracle 两个 route.ts 聚合的全部输入（summary 6 列切面 + stats
+ * 状态桶/漏斗/合格率/今日试验面），null 语义照 nextjs DTO（route 层 ?? "" / truthy 判定）。
+ */
+data class SummaryReceiptRow(
+    val commissionCode: String?,
+    val categoryCode: String?,
+    val projectName: String?,
+    val flowStatus: String?,
+    val result: String?,
+    val reportCode: String?,
+    val createdAt: String?,
+    val testStartDate: String?,
+)
+
+/**
+ * stats 计数包（oracle getSummaryStatsDb 同形状：receipts 行 + contractCount + sampleCount + 材料码表映射）。 材料映射 =
+ * inspection_report_names.code → summary_name（nextjs buildMaterialMap 同源；M06/M04 摘面后本仓对该表仅只读）。
+ */
+data class SummaryStatsBundle(
+    val receipts: List<SummaryReceiptRow>,
+    val contractCount: Int,
+    val sampleCount: Int,
+    val summaryNameByCode: Map<String, String>,
+)
+
+/**
+ * summary 域 repository seam（M05.F01.I01/I03/I04/I06；Task 4）。 真实现走 Exposed+R2DBC、测试经 harnessModule
+ * 参数缝注 fake——L4 无网无库。 租户过滤一律显式传参（token claim 解出后进 repo），repo 不再兜底（ADR-0019 同款禁令）。
+ */
+interface SummaryRepository {
+  /**
+   * 报告汇总行：tenant 隔离 + categoryCode 精确（null/ALL 不过滤，nextjs listSummaryReceiptsDb 同款）； 排序 id
+   * ASC（oracle orderBy asc(id)）。
+   */
+  suspend fun summaryRows(tenantId: String, categoryCode: String?): List<SummaryReceiptRow>
+
+  /** stats 计数包（聚合逻辑在 service 层单源，repo 只交行与计数——nextjs db-queries/route 分层同构）。 */
+  suspend fun statsBundle(tenantId: String): SummaryStatsBundle
+}
+
+fun summaryRepository(databaseUrl: String): SummaryRepository =
+    ExposedSummaryRepository(sharedR2dbcDatabase(databaseUrl))

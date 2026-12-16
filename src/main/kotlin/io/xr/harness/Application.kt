@@ -41,17 +41,21 @@ import io.xr.lab.impl.SaasUpstreamError
 import io.xr.lab.impl.SampleRepository
 import io.xr.lab.impl.SamplesApiServiceImpl
 import io.xr.lab.impl.SnapshotCache
+import io.xr.lab.impl.SummaryApiServiceImpl
+import io.xr.lab.impl.SummaryRepository
 import io.xr.lab.impl.TestRecordRepository
 import io.xr.lab.impl.TestRecordsApiServiceImpl
 import io.xr.lab.impl.UnauthorizedClientError
 import io.xr.lab.impl.contractsRepository
 import io.xr.lab.impl.receiptRepository
 import io.xr.lab.impl.sampleRepository
+import io.xr.lab.impl.summaryRepository
 import io.xr.lab.impl.testRecordRepository
 import io.xr.lab.shared.api.AuthApi
 import io.xr.lab.shared.api.ContractsApi
 import io.xr.lab.shared.api.ReceiptsApi
 import io.xr.lab.shared.api.SamplesApi
+import io.xr.lab.shared.api.SummaryApi
 import io.xr.lab.shared.api.TestRecordsApi
 import io.xr.lab.shared.infrastructure.AppDelegates
 import io.xr.lab.shared.infrastructure.BadParameterException
@@ -65,9 +69,9 @@ import kotlinx.serialization.json.Json
 
 /**
  * 组合根：基础件装配 + delegates 挂载（ADR-0047）。测试注入 fake 客户端/fake repo（mock-friendly 无网无库——域 repos 的 R2DBC
- * 真连接只在默认参数路径构造）；未挂载的其余域 API （receipts/summary/frontend-bind-meta/print）走接口默认 500——显式未实现（决策 2）。
+ * 真连接只在默认参数路径构造）；未挂载的其余域 API （frontend-bind-meta/print）走接口默认 500——显式未实现（决策 2）。
  */
-// 组合根 8 参数（contracts/samples/testRecords/receipts 四域 repos 注入缝）超出 detekt 默认
+// 组合根 9 参数（contracts/samples/testRecords/receipts/summary 五域 repos 注入缝）超出 detekt 默认
 // 6——组合根装配函数豁免是惯例（参数全是带默认值的缝）
 @Suppress("LongParameterList")
 fun Application.harnessModule(
@@ -79,6 +83,7 @@ fun Application.harnessModule(
     samples: SampleRepository = sampleRepository(cfg.databaseUrl),
     testRecords: TestRecordRepository = testRecordRepository(cfg.databaseUrl),
     receipts: ReceiptRepository = receiptRepository(cfg.databaseUrl),
+    summary: SummaryRepository = summaryRepository(cfg.databaseUrl),
 ) {
   val jwt = JwtIssuer(cfg.jwtSigningKey, cfg.jwtIssuer, cfg.jwtTtlSeconds, cfg.jwtRefreshTtlSeconds)
   val menuCache = SnapshotCache.create<List<MenuNode>>()
@@ -108,6 +113,7 @@ fun Application.harnessModule(
           samplesApiDelegate = SamplesApiServiceImpl(jwt, samples),
           testRecordsApiDelegate = TestRecordsApiServiceImpl(jwt, testRecords),
           receiptsApiDelegate = ReceiptsApiServiceImpl(jwt, receipts),
+          summaryApiDelegate = SummaryApiServiceImpl(jwt, summary),
       )
   )
   routing {
@@ -133,6 +139,8 @@ fun Application.harnessModule(
     TestRecordsApi()
     // M03 接样单 CRUD/act 全 14 op（域切片批 Task 3）：同 contracts 三段式
     ReceiptsApi()
+    // M05 数据统计两 op（域切片批 Task 4）：同 contracts 三段式
+    SummaryApi()
   }
 }
 

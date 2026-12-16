@@ -41,6 +41,7 @@ import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.QueryBuilder
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
+import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.like
@@ -1272,5 +1273,81 @@ class ExposedReceiptRepository(private val db: R2dbcDatabase) : ReceiptRepositor
           conclusion = row[SampleReceiptsTable.conclusion],
           result = row[SampleReceiptsTable.result]?.let { ReceiptResult.fromValue(it) },
           issuedAt = row[SampleReceiptsTable.issuedAt]?.let(Timestamps::text),
+      )
+}
+
+/**
+ * 码表只读面（M05.F01.I03 材料归类专用：inspection_report_names.code → summary_name）。 M06/M04
+ * 摘面（ADR-0062）后本仓对该表无 写路径、不进实体区 scaffold——DB-First 真源仍是 lab shared drizzle schema（nextjs
+ * buildMaterialMap 同源同表）。
+ */
+private object InspectionReportNamesReadTable : Table("inspection_report_names") {
+  val code = text("code")
+  val summaryName = text("summary_name")
+}
+
+/**
+ * summary 域真实现（M05.F01.I01/I03/I04/I06；域切片批 Task 4）。 排序 id ASC（nextjs listSummaryReceiptsDb /
+ * getSummaryStatsDb 同款）；聚合逻辑（状态桶/漏斗/合格率/报告产出）在 SummaryApiServiceImpl 单源——repo 只交行与计数（oracle
+ * db-queries/route 分层同构）。
+ */
+class ExposedSummaryRepository(private val db: R2dbcDatabase) : SummaryRepository {
+
+  override suspend fun summaryRows(
+      tenantId: String,
+      categoryCode: String?,
+  ): List<SummaryReceiptRow> =
+      suspendTransaction(db) {
+        SampleReceiptsTable.selectAll()
+            .where { summaryWhere(tenantId, categoryCode) }
+            .orderBy(SampleReceiptsTable.id to SortOrder.ASC)
+            .toList()
+            .map(::summaryRow)
+      }
+
+  override suspend fun statsBundle(tenantId: String): SummaryStatsBundle =
+      suspendTransaction(db) {
+        val receipts =
+            SampleReceiptsTable.selectAll()
+                .where { SampleReceiptsTable.tenantId eq tenantId }
+                .orderBy(SampleReceiptsTable.id to SortOrder.ASC)
+                .toList()
+                .map(::summaryRow)
+        val contractCount =
+            ContractsTable.selectAll().where { ContractsTable.tenantId eq tenantId }.count()
+        val sampleCount =
+            SamplesTable.selectAll().where { SamplesTable.tenantId eq tenantId }.count()
+        val summaryNameByCode =
+            InspectionReportNamesReadTable.selectAll().toList().associate {
+              it[InspectionReportNamesReadTable.code] to
+                  (it[InspectionReportNamesReadTable.summaryName] ?: "")
+            }
+        SummaryStatsBundle(
+            receipts = receipts,
+            contractCount = contractCount.toInt(),
+            sampleCount = sampleCount.toInt(),
+            summaryNameByCode = summaryNameByCode,
+        )
+      }
+
+  /** 租户收口 + categoryCode 精确过滤（null/ALL 不过滤面在 service 层折 null）。 */
+  private fun summaryWhere(tenantId: String, categoryCode: String?): Op<Boolean> {
+    var op: Op<Boolean> = SampleReceiptsTable.tenantId eq tenantId
+    if (!categoryCode.isNullOrBlank()) {
+      op = op and (SampleReceiptsTable.categoryCode eq categoryCode)
+    }
+    return op
+  }
+
+  private fun summaryRow(row: ResultRow): SummaryReceiptRow =
+      SummaryReceiptRow(
+          commissionCode = row[SampleReceiptsTable.commissionCode],
+          categoryCode = row[SampleReceiptsTable.categoryCode],
+          projectName = row[SampleReceiptsTable.projectName],
+          flowStatus = row[SampleReceiptsTable.flowStatus],
+          result = row[SampleReceiptsTable.result],
+          reportCode = row[SampleReceiptsTable.reportCode],
+          createdAt = Timestamps.text(row[SampleReceiptsTable.createdAt]),
+          testStartDate = row[SampleReceiptsTable.testStartDate],
       )
 }
