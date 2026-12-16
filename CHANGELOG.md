@@ -11,6 +11,30 @@
 
 ## [Unreleased]
 
+- fix(auth): **SSO callback session 选择点 key 化——UUID claim 经 tenantKeyOf 走富化表
+  （Task 6 范围扩展 / Task 5 carry，2026-12-16，REQ-2026-046 大切片批方案 A 第二仓）**——
+  Task 5 收口了 doLogin/tenantsFrom/switch-tenant/me 四个选择点，SSO callback 漏网：
+  `session(labUser, saasUser.currentTenantId, …)` 直发 whoami 的 UUID 形，T5 key 语义下
+  域过滤按 claim 对 lab 表 tenant_id text 列静默落空。修复=选择点改
+  `tenantKeyOf(saasUser.currentTenantId, nameById)`（与 doLogin 同链，富化 miss 降级原值，
+  不新增兜底语义）；requireTenantId 不弱化。TDD 1 新测试
+  （AuthSsoCallbackTenantKeyTest；RED 证据：claim expected acme but was TENANT-001
+  在案，含域命中段——该 token 打 /api/contracts 非空 envelope）→ 绿；既有
+  AuthSsoTest callback happy（富化空表降级链）不破。
+- fix(auth): **sso/authorize snake_case query 绑定修复——组合根手写路由原名直取（大切片
+  批 Task 6 C 类，2026-12-16，REQ-2026-046）**——生成区 Paths.authSsoAuthorize 属性
+  camelCase，ktor Resources 按属性名绑 query，契约 wire 名是 snake_case（openapi 四参数
+  required=true；CT 探针 auth-read.test.ts M01.F05.I02 同款）→ redirect_uri blank → 400
+  （红测试实证：snake_case 全集 400，缺 redirect_uri 亦 400）。修复落组合根手写路由
+  （生成区零改动）：`call.request.queryParameters` 原名直取后调同一 delegate（AuthApiServiceImpl
+  提局部 val 双槽共用），handler 体抽私函数 ssoAuthorizeJump（detekt ThrowsCount 定向
+  @Suppress 豁免，ExposedRepos SQLSTATE 映射先例同款）+ camelCase 读同义双拼写降级
+  （既有 AuthSsoTest 不破）。注册序实证：手写路由先于 AuthApi() 注册即恒胜（同路径双
+  注册），起服 curl 四象限 200/200/400/200 在案。TDD 3 新测试（AuthSsoAuthorizeBindingTest；
+  RED 证据：snake_case 400 + 未知参数宽容 400 在案）→ 3/3 绿；负路径缺 redirect_uri → 400
+  fail-fast 禁 env 兜底（ADR-0019）。@Fn 复用既有行 M01.F05.I02 / M01.F05.I03，fn map
+  零新增行不动树；生成区禁动（io.xr.lab.shared/entity 零 touch），无契约变更 → 兄弟仓
+  零同步面。
 - feat(auth): **会话面 tenantId UUID→key 语义（lab 会话面一律 tenantKey 形）——ktor
   域切片批 Task 5（2026-12-16，REQ-2026-046 大切片批方案 A 第二仓）**——spec B 类定性
   kotlin 是分歧方后落地：saas IdP 面发 UUID、平台租户富化表持 tenantKey，选择点改

@@ -232,9 +232,19 @@ class AuthApiServiceImpl(
     // 瞬时 accessToken 窗口顺手拉齐快照 + rotate-once；失败只 warn 不阻塞登录
     cacheMenus(labUser.id, token.accessToken)
     directory.setSaasRefreshToken(labUser.id, token.refreshToken)
-    val tenants = tenantsFrom(memberships, fetchTenantNames(labUser.id, token.accessToken))
+    // 富化表提前落 val：session 选择点与 tenantsFrom 共用同一张（Task 6 范围扩展）
+    val nameById = fetchTenantNames(labUser.id, token.accessToken)
+    val tenants = tenantsFrom(memberships, nameById)
     membershipCache.put(labUser.id, tenants)
-    return session(labUser, saasUser.currentTenantId, tenants, token.refreshToken)
+    // session 选择点 key 化（Task 6 范围扩展，Task 5 carry）：whoami.currentTenantId 是
+    // saas 面 UUID，直发 claim 会在 T5 key 语义下令域过滤静默落空——经 tenantKeyOf 走
+    // 富化表解析（miss 降级原值，与 doLogin/tenantsFrom 同链，不新增兜底语义）
+    return session(
+        labUser,
+        tenantKeyOf(saasUser.currentTenantId, nameById),
+        tenants,
+        token.refreshToken,
+    )
   }
 
   private suspend fun doLogin(request: LoginRequest?): LoginResponse {

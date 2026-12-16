@@ -18,6 +18,7 @@ import io.ktor.server.resources.Resources
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.response.respondText
+import io.ktor.server.routing.RoutingContext
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import io.xr.lab.impl.AuthApiServiceImpl
@@ -64,6 +65,7 @@ import io.xr.lab.shared.infrastructure.delegates
 import io.xr.lab.shared.models.ErrorResponse
 import io.xr.lab.shared.models.MenuNode
 import io.xr.lab.shared.models.MyTenant
+import io.xr.lab.shared.models.OAuthResponseType
 import java.net.URI
 import kotlinx.serialization.json.Json
 
@@ -97,18 +99,20 @@ fun Application.harnessModule(
   install(Resources)
   installCors(cfg)
   installErrorMapping()
+  // auth impl 提到局部 val：delegates 槽与 sso/authorize 手写路由共用同一实例（Task 6）
+  val authImpl =
+      AuthApiServiceImpl(
+          cfg,
+          directory,
+          jwt,
+          saasAuth,
+          saasMe,
+          menuCache,
+          membershipCache,
+      )
   delegates(
       AppDelegates(
-          authApiDelegate =
-              AuthApiServiceImpl(
-                  cfg,
-                  directory,
-                  jwt,
-                  saasAuth,
-                  saasMe,
-                  menuCache,
-                  membershipCache,
-              ),
+          authApiDelegate = authImpl,
           contractsApiDelegate = ContractsApiServiceImpl(jwt, contracts),
           samplesApiDelegate = SamplesApiServiceImpl(jwt, samples),
           testRecordsApiDelegate = TestRecordsApiServiceImpl(jwt, testRecords),
@@ -130,6 +134,17 @@ fun Application.harnessModule(
     // （/swagger-ui/5.34.0/...，webjar 原生布局）。bump swagger-ui-dist 时同 commit
     // 改 build.gradle 依赖与本注释、api-docs/index.html 两处引用。
     staticResources("/swagger-ui", "META-INF/resources/webjars/swagger-ui-dist")
+    // C 类 sso/authorize snake_case 绑定修复（大切片批 Task 6）：生成区
+    // Paths.authSsoAuthorize 属性 camelCase，ktor Resources 按属性名绑 query——契约
+    // wire 名是 snake_case（openapi 四参数 required=true，CT 探针 auth-read.test.ts
+    // 同款），进不了对应属性 → redirect_uri blank → 400。修复落组合根手写路由（生成区
+    // 禁动）：queryParameters 原名直取后调同一 delegate。本路由注册序先于 AuthApi()
+    // 生成 Resources 路由（同路径双注册，解析次序 Task 6 报告实证）；camelCase 请求读
+    // 同义双拼写降级，两侧行为等价不破既有 AuthSsoTest。契约 required=true 同口径
+    // fail-fast（redirect_uri blank 由 impl 钉 env 禁兜，ADR-0019）；白名单外的未知
+    // query 参数宽容（Review Focus 5，仍 200）。handler 体抽私函数（detekt
+    // ThrowsCount：装配函数 throw 预算 2，fail-fast 查参不下放装配面）。
+    get("/api/auth/sso/authorize") { ssoAuthorizeJump(authImpl) }
     AuthApi()
     // M02.F01 合同管理（域切片批 Task 1）：delegates 槽 + impl 缝见 AppDelegates/ContractsApiServiceImpl
     ContractsApi()
@@ -147,6 +162,29 @@ fun Application.harnessModule(
 fun main() {
   val cfg = appConfigFromEnv()
   embeddedServer(Netty, port = cfg.serverPort) { harnessModule(cfg) }.start(wait = true)
+}
+
+/**
+ * sso/authorize 手写路由 handler（Task 6 C 类）：queryParameters 原名（snake_case）直取、 camelCase
+ * 读同义双拼写降级；response_type/client_id/state 缺失 fail-fast 400（契约 required=true 同口径，禁 env
+ * 兜底）、response_type 非法值 400；redirect_uri 只透传—— blank/缺失由 impl fail-fast 400（ADR-0019 禁兜
+ * ssoCallbackRedirect）。
+ */
+// fail-fast 查参四出口（缺 response_type/client_id/state + response_type 非法）是 required=true
+// 契约的校验形状本身，合并会吃掉逐参可辨的 400 message（ExposedRepos SQLSTATE 映射同款豁免先例）
+@Suppress("ThrowsCount")
+private suspend fun RoutingContext.ssoAuthorizeJump(authImpl: AuthApiServiceImpl) {
+  val q = call.request.queryParameters
+  val responseTypeRaw =
+      q["response_type"] ?: q["responseType"] ?: throw BadRequestError("missing response_type")
+  val responseType = runCatching {
+    OAuthResponseType.fromValue(responseTypeRaw)
+  }
+      .getOrElse { throw BadRequestError("invalid response_type") }
+  val clientId = q["client_id"] ?: q["clientId"] ?: throw BadRequestError("missing client_id")
+  val redirectUri = q["redirect_uri"] ?: q["redirectUri"] ?: ""
+  val state = q["state"] ?: throw BadRequestError("missing state")
+  call.respond(authImpl.authSsoAuthorize(responseType, clientId, redirectUri, state, call))
 }
 
 /** CORS 白名单（LAB_CORS_ALLOWED_ORIGINS，fastapi CORSMiddleware 同语义）。 */
