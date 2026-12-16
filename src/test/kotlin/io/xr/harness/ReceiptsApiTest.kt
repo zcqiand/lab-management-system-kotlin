@@ -464,6 +464,22 @@ class ReceiptsApiTest {
   }
 
   @Test
+  @Fn(["M03.F01.I01"])
+  fun `list invalid page and pageSize below 1 clamp to defaults - final fix wave`() {
+    // 终审 Important 单修波：page/pageSize <1 非法值（区别于越界高页 echo 单裁——单裁只罩
+    // 高页回显，不罩非法 <1）。oracle nextjs num() 钳制（n>0 ? n : dflt，api-helpers.ts:22-24）：
+    // page=0 → 200 envelope page=1；pageSize=0 → 默认 20。未钳制侧真伤=Exposed offset 负数
+    // （page=0 → OFFSET -pageSize）Postgres 报错 500。
+    val repo = FakeReceiptRepo(listOf(receipt("rcp-1")))
+    val (status, body) =
+        withApp(repo) { it.getWith("/api/receipts?page=0&pageSize=0", token = token("acme")) }
+    assertEquals(HttpStatusCode.OK, status)
+    val obj = json(body)
+    assertEquals(1, obj["page"]!!.jsonPrimitive.int)
+    assertEquals(20, obj["pageSize"]!!.jsonPrimitive.int)
+  }
+
+  @Test
   @Fn(["M03.F01.I01", "M03.F01.I08"])
   fun `filter submitted without flowStatus hits receipt after receiving submit - 5dot69`() {
     // 5.69 收紧锁：act submit 写 last_submitted_by → filter=submitted（无 flowStatus）必命中自建单

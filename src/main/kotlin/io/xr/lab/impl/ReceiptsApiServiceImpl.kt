@@ -34,9 +34,12 @@ class ReceiptsApiServiceImpl(
       call: RoutingCall,
   ): ReceiptsListReceipts200Response {
     val claims = requireBearer(call, jwt)
-    // page/pageSize 回显请求值（CT normalize 比对面；缺省 1/20）；越界页 echo 不 clamp（单裁 2026-12-16）
-    val p = page ?: DEFAULT_PAGE
-    val ps = pageSize ?: DEFAULT_PAGE_SIZE
+    // page/pageSize 回显请求值（CT normalize 比对面；缺省 1/20）；越界高页 echo 不 clamp
+    // （单裁 2026-12-16——单裁只罩高页回显）；<1 非法值钳回缺省（ContractsApiServiceImpl
+    // 同款 takeIf 守卫，终审 Important 单修波：oracle num() 语义 n>0 才收，未钳制侧
+    // Exposed offset 负数 → Postgres 500）
+    val p = page?.takeIf { it >= 1 } ?: DEFAULT_PAGE
+    val ps = pageSize?.takeIf { it >= 1 } ?: DEFAULT_PAGE_SIZE
     val result =
         receipts.listPage(
             requireTenantId(claims),
