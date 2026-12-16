@@ -46,6 +46,12 @@ const EXCLUDE_TABLES = new Set([
   "ar_internal_metadata",
 ]);
 
+// M06/M04 摘面（REQ-2026-044 批②，ADR-0061）：inspection_* 20 张 DB-First 脚手架表
+// 不再生成（检测能力/基础数据全域收敛 rules 仓；批②已摘除在案）。排除走前缀过滤
+// ——lab_dev 的 inspection_param_interface_links 无 PK，全量重推会在该表 fail-loud，
+// 摘面后不再触碰。
+const EXCLUDE_TABLE_PREFIXES = ["inspection_"];
+
 // Kotlin 硬关键字（属性名撞上时 backtick 转义）
 const KOTLIN_KEYWORDS = new Set([
   "as", "break", "class", "continue", "do", "else", "false", "for", "fun",
@@ -122,9 +128,15 @@ async function main() {
     WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
     ORDER BY table_name
   `);
-  const filtered = tables.filter((t) => !EXCLUDE_TABLES.has(t.table_name));
+  const filtered = tables.filter(
+    (t) =>
+      !EXCLUDE_TABLES.has(t.table_name) &&
+      !EXCLUDE_TABLE_PREFIXES.some((p) => t.table_name.startsWith(p)),
+  );
   console.log(
-    `[scaffold-entities] 发现 ${filtered.length} 张表（排除簿记 ${tables.length - filtered.length}）`,
+    `[scaffold-entities] 发现 ${filtered.length} 张表（排除簿记/摘面 ${
+      tables.length - filtered.length
+    }）`,
   );
 
   // PK（复合主键 → PrimaryKey(a, b)，Exposed 无需 JPA IdClass）

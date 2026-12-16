@@ -36,11 +36,19 @@ import io.xr.lab.impl.SaasAuthClient
 import io.xr.lab.impl.SaasIdpUnavailableError
 import io.xr.lab.impl.SaasMeClient
 import io.xr.lab.impl.SaasUpstreamError
+import io.xr.lab.impl.SampleRepository
+import io.xr.lab.impl.SamplesApiServiceImpl
 import io.xr.lab.impl.SnapshotCache
+import io.xr.lab.impl.TestRecordRepository
+import io.xr.lab.impl.TestRecordsApiServiceImpl
 import io.xr.lab.impl.UnauthorizedClientError
 import io.xr.lab.impl.contractsRepository
+import io.xr.lab.impl.sampleRepository
+import io.xr.lab.impl.testRecordRepository
 import io.xr.lab.shared.api.AuthApi
 import io.xr.lab.shared.api.ContractsApi
+import io.xr.lab.shared.api.SamplesApi
+import io.xr.lab.shared.api.TestRecordsApi
 import io.xr.lab.shared.infrastructure.AppDelegates
 import io.xr.lab.shared.infrastructure.BadParameterException
 import io.xr.lab.shared.infrastructure.BigDecimalJsonSupport
@@ -52,16 +60,19 @@ import java.net.URI
 import kotlinx.serialization.json.Json
 
 /**
- * 组合根：基础件装配 + delegates 挂载（ADR-0047）。测试注入 fake 客户端/fake repo（mock-friendly 无网无库——contracts 的 R2DBC
- * 真连接只在默认参数路径构造）；未挂载的其余域 API （samples/receipts/summary/test-records/frontend-bind-meta/print）走接口默认
- * 500——显式未实现（决策 2）。
+ * 组合根：基础件装配 + delegates 挂载（ADR-0047）。测试注入 fake 客户端/fake repo（mock-friendly 无网无库——域 repos 的 R2DBC
+ * 真连接只在默认参数路径构造）；未挂载的其余域 API （receipts/summary/frontend-bind-meta/print）走接口默认 500——显式未实现（决策 2）。
  */
+// 组合根 7 参数（contracts/samples/testRecords 三域 repos 注入缝）超出 detekt 默认 6——组合根装配函数豁免是惯例（参数全是带默认值的缝）
+@Suppress("LongParameterList")
 fun Application.harnessModule(
     cfg: AppConfig,
     saasAuth: SaasAuthClient = HttpSaasAuthClient(cfg),
     saasMe: SaasMeClient = HttpSaasMeClient(cfg),
     directory: ConfigUserDirectory = ConfigUserDirectory(),
     contracts: ContractRepository = contractsRepository(cfg.databaseUrl),
+    samples: SampleRepository = sampleRepository(cfg.databaseUrl),
+    testRecords: TestRecordRepository = testRecordRepository(cfg.databaseUrl),
 ) {
   val jwt = JwtIssuer(cfg.jwtSigningKey, cfg.jwtIssuer, cfg.jwtTtlSeconds, cfg.jwtRefreshTtlSeconds)
   val menuCache = SnapshotCache.create<List<MenuNode>>()
@@ -88,6 +99,8 @@ fun Application.harnessModule(
                   membershipCache,
               ),
           contractsApiDelegate = ContractsApiServiceImpl(jwt, contracts),
+          samplesApiDelegate = SamplesApiServiceImpl(jwt, samples),
+          testRecordsApiDelegate = TestRecordsApiServiceImpl(jwt, testRecords),
       )
   )
   routing {
@@ -107,6 +120,10 @@ fun Application.harnessModule(
     AuthApi()
     // M02.F01 合同管理（域切片批 Task 1）：delegates 槽 + impl 缝见 AppDelegates/ContractsApiServiceImpl
     ContractsApi()
+    // M03.F03 样品 CRUD + M03.F01.I07 ext 整体替换（域切片批 Task 2）：同 contracts 三段式
+    SamplesApi()
+    // M03.F03 检测记录 CRUD + I11 改判（域切片批 Task 2）：同 contracts 三段式
+    TestRecordsApi()
   }
 }
 

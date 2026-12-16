@@ -3,6 +3,9 @@
 package io.xr.lab.entity
 
 import org.jetbrains.exposed.v1.core.Table
+import org.jetbrains.exposed.v1.datetime.date
+import org.jetbrains.exposed.v1.datetime.timestamp
+import org.jetbrains.exposed.v1.datetime.timestampWithTimeZone
 
 object ContractsTable : Table("contracts") {
   val id = text("id")
@@ -23,8 +26,8 @@ object ContractsTable : Table("contracts") {
   val contactPhone = text("contact_phone").nullable()
   val entrustedDate = text("entrusted_date").nullable()
   val status = text("status")
-  val createdAt = text("created_at")
-  val updatedAt = text("updated_at")
+  val createdAt = timestampWithTimeZone("created_at")
+  val updatedAt = timestampWithTimeZone("updated_at")
   val tenantId = text("tenant_id")
   override val primaryKey = PrimaryKey(id)
 }

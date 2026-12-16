@@ -8,10 +8,6 @@ import io.xr.lab.shared.models.ContractsListContracts200Response
 import io.xr.lab.shared.models.CreateContractRequest
 import io.xr.lab.shared.models.UpdateContractRequest
 
-/** list 分页 defaults（nextjs oracle pageOf 语义：page=1、pageSize=20，无 cap——CT pageSize=500 语义保留）。 */
-private const val DEFAULT_PAGE = 1
-private const val DEFAULT_PAGE_SIZE = 20
-
 /**
  * M02.F01 合同管理 impl（AuthApiServiceImpl 同风格三钉：delegate 永不直接 respond，返回 DTO 或抛 typed 异常由 StatusPages
  * 映射；每 op 首行 requireBearer；租户过滤只吃 token claim）。

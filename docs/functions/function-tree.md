@@ -31,6 +31,7 @@
 | M00 | 基础会话 | 当前用户会话 + 登录选租户（镜像 SSOT lab shared 树） | 已上线 |
 | M01 | （待填） | | 规划 |
 | M02 | 资源管理 | 合同管理 | 开发中 |
+| M03 | 试验过程管理 | 接样 → 任务分配 → 数据录入 → 报告审核 → 批准 → 发放 → 归档  | 开发中 |
 
 ---
 
@@ -106,6 +107,40 @@
 | M02.F01.I03 | 创建合同 | 接口 | 前端+后端 | POST /api/contracts：code/clientUnit/projectName/constructionUnit/witnessUnit/witness 必填，status 默认 ACTIVE | 已上线 |
 | M02.F01.I04 | 更新合同 | 接口 | 前端+后端 | PUT /api/contracts/{id}：PATCH 语义 | 开发中 |
 | M02.F01.I05 | 删除合同 | 接口 | 前端+后端 | DELETE /api/contracts/{id}：204；如果有接样引用 FK RESTRICT 拒 | 已上线 |
+
+## M03 试验过程管理（镜像 SSOT lab shared 树）
+
+> 域切片批 Task 2（REQ-2026-046，大切片批 spec docs/superpowers/specs/2026-12-15-identity-face-slice-batch-design.md）：
+> M03.F03 样品/检测记录 CRUD + I11 人工改判 + M03.F01.I07 ext 整体替换落地（ktor samples/test-records 域，
+> Exposed+R2DBC 数据缝）。I 状态照 SSOT shared 树登记（I05 删除样品在 shared 侧为开发中，随 SSOT 照录）；
+> M03.F01 只登记本仓已落的 I07（其余接样单 receipts 域行随 Task 3 落地再镜像）。
+
+| 功能 ID | 功能名称 | 说明 | 状态 |
+|---|---|---|---|
+| M03.F01 | 接样管理   | 接样单 CRUD、报告类别关联、流程状态                                         | 开发中 |
+| M03.F03 | 数据录入   | 样品检测数据录入                                                            | 开发中 |
+
+### M03.F01 接样管理
+
+| 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
+|---|---|---|---|---|---|
+| M03.F01.I07 | 接样单 ext 字段维护 | 接口 | 前端+后端 | PUT /api/samples/{id}/ext：UpdateSampleExtRequest{ext} 持久化到 Sample.ext（录入面=样品维护 extDefs 表单；ext:<key> 取数链不变。2026-12-03 改述：补录弹窗退役） | 已上线 |
+
+### M03.F03 数据录入
+
+| 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
+|---|---|---|---|---|---|
+| M03.F03.I01 | 样品列表           | 接口 | 前端+后端 | GET /api/samples?receiptId=&keyword=：tenant + 2 过滤                                                                                                                         | 已上线 |
+| M03.F03.I02 | 样品详情           | 接口 | 前端+后端 | GET /api/samples/{id}                                                                                                                                                         | 已上线 |
+| M03.F03.I03 | 创建样品           | 接口 | 前端+后端 | POST /api/samples：receipt_id FK 必存在；ext 默认 {}                                                                                                                          | 已上线 |
+| M03.F03.I04 | 更新样品           | 接口 | 前端+后端 | PUT /api/samples/{id}：PATCH 语义                                                                                                                                             | 已上线 |
+| M03.F03.I05 | 删除样品           | 接口 | 前端+后端 | DELETE /api/samples/{id}：204                                                                                                                                                 | 开发中 |
+| M03.F03.I06 | 检测记录列表       | 接口 | 前端+后端 | GET /api/test-records?sampleId=&page=&pageSize=：tenant 收口 + sampleId 过滤 + 分页；data-fn=nextjs/react/vue 仓 test-records 页面                                            | 已上线 |
+| M03.F03.I07 | 检测记录详情       | 接口 | 前端+后端 | GET /api/test-records/{id}：返回 TestRecord                                                                                                                                   | 已上线 |
+| M03.F03.I08 | 创建检测记录       | 接口 | 前端+后端 | POST /api/test-records：sampleId/parameterCode/requirement/result 必填；tenant 从 token claim 注入                                                                            | 已上线 |
+| M03.F03.I09 | 更新检测记录       | 接口 | 前端+后端 | PUT /api/test-records/{id}：PATCH 语义，未传字段保留                                                                                                                          | 已上线 |
+| M03.F03.I10 | 删除检测记录       | 接口 | 前端+后端 | DELETE /api/test-records/{id}：204 if exists                                                                                                                                  | 已上线 |
+| M03.F03.I11 | 检测记录改判       | 接口 | 前端+后端 | PATCH /api/test-records/{id}/verdict：人工改判（2026-09-18 以 .tsp 为准修正动词，原误写 PUT；M03.F05/F06 报告流程可触发）                                                     | 已上线 |
 
 ---
 

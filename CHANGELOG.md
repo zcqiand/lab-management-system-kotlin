@@ -11,6 +11,28 @@
 
 ## [Unreleased]
 
+- feat(impl): **M03.F03 样品/检测记录 CRUD + I11 人工改判 + M03.F01.I07 ext 整体替换落地——ktor
+  域切片批 Task 2（2026-12-16，REQ-2026-046 大切片批方案 A 第二仓）**——数据缝扩 `impl/Db.kt`
+  （SampleRepository/TestRecordRepository 接口 + DEFAULT_PAGE/DEFAULT_PAGE_SIZE 从 contracts 提升
+  共用 + 多域 repos 同 URL R2DBC 连接复用池）+ 真实现 `impl/ExposedRepos.kt`（samples 21 列 /
+  test_records 11 列 insert，idx_samples_tenant_code 撞键 23505→400，keyword 大小写不敏感
+  contains，orderBy id ASC nextjs oracle 同款，ext jsonb Map/JsonObject 双向转换，PATCH 合并 /
+  ext PUT 整体替换 / verdict 只覆盖+盖戳）+ `impl/SamplesApiServiceImpl.kt` /
+  `impl/TestRecordsApiServiceImpl.kt`（delegate 三钉同 contracts：永不直接 respond / 每 op 首行
+  requireBearer / 租户收口只吃 claim 缺失即 401；list envelope 四键回显请求值不 clamp）+
+  组合根 SamplesApi()/TestRecordsApi() 挂载。**实体区 DB-First 重铸**：scaffold-entities.mjs 重跑
+  （lab_dev 为 SSOT 形状；samples 摘 curing_condition/age〔2026-11-10 人裁〕、test_records 摘
+  requirement_code 增 ext jsonb、created_at/updated_at timestamptz→OffsetDateTime
+  timestampWithTimeZone 映射，contracts repo 同批接 Timestamps ISO 转换；inspection_ 前缀表排除
+  免 no-PK fail-loud，REQ-2026-044 批② curation 保持）+ Db.kt Timestamps parse/text。TDD 32 测试
+  （Samples 15 / TestRecords 14 / RED 证据 29/29 404 在案）@Fn 锚 M03.F03.I01-I11 + M03.F01.I07
+  全 trace；ext 缺失→400 由生成路由 receive 层兜住（schema 校验先于存在性，5.89 语义）；镜像树
+  M03/M03.F01/M03.F01.I07/M03.F03/M03.F03.I01-I11 登记（tree_change mirror 免批，REQ-2026-046，
+  令牌一写一焚在案）。gate L0-L5 全绿。fn map 拟加行已列报告待人批落笔（suite scripts/ 受保护，
+  模型不可写）。兄弟仓同步清单：saas-django（Task 3 同批进行中）、contract-test 仓 kotlin 断言面
+  随本批接线（Task 6，另笔）。
+- feat(impl): **M02.F01 合同管理五 op 落地——ktor 域切片批 Task 1（2026-12-16，REQ-2026-046
+
 - feat(impl): **M02.F01 合同管理五 op 落地——ktor 域切片批 Task 1（2026-12-16，REQ-2026-046
   大切片批方案 A 第二仓）**——数据缝 `impl/Db.kt`（ContractRepository 接口 + PageResult +
   DATABASE_URL→r2dbc URL 转换 + 组合根默认装配懒建）+ 真实现 `impl/ExposedRepos.kt`

@@ -5,6 +5,9 @@ package io.xr.lab.entity
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import org.jetbrains.exposed.v1.core.Table
+import org.jetbrains.exposed.v1.datetime.date
+import org.jetbrains.exposed.v1.datetime.timestamp
+import org.jetbrains.exposed.v1.datetime.timestampWithTimeZone
 import org.jetbrains.exposed.v1.json.jsonb
 
 object SamplesTable : Table("samples") {
@@ -24,12 +27,10 @@ object SamplesTable : Table("samples") {
   val supplyUnit = text("supply_unit").nullable()
   val arrivalDate = text("arrival_date").nullable()
   val samplingDate = text("sampling_date").nullable()
-  val curingCondition = text("curing_condition").nullable()
-  val age = text("age").nullable()
   val ext = jsonb<JsonElement>("ext", Json)
   val remark = text("remark").nullable()
-  val createdAt = text("created_at")
-  val updatedAt = text("updated_at")
+  val createdAt = timestampWithTimeZone("created_at")
+  val updatedAt = timestampWithTimeZone("updated_at")
   val tenantId = text("tenant_id")
   override val primaryKey = PrimaryKey(id)
 }
