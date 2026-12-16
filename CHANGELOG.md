@@ -28,6 +28,13 @@
   两处 UUID 断言改钉 key 形（修测试钉正确语义，非迁就）。@Fn 复用既有行 M01.F05.I06 /
   M00.F01.I01 / M00.F02.I01，fn map 零新增行不动树。SSO callback claim 选择点未动
   （Task 6 面，dispatch 围栏）；tenantKeyOf 富化 miss 降级已覆盖 refresh/SSO 链出站行。
+- fix(auth): **Review Fix Round 1（同批，2026-12-16）**——switch-tenant 快照 miss 目录分支
+  换发 `target.tenantId`（demo 行 UUID 形）→ 改 `target.code`（key 形双分支成立），UUID claim
+  不再漏进 JWT（域过滤按 claim 对 lab 表 text 列曾静默落空）；同族 me 目录兜底
+  `defaultTenant().tenantId` → `.code`。匹配面注释拨正：UUID 形输入在 demo 分支经 tenantId
+  匹配仍可命中（fixture 形状），换发恒 key。TDD 2 新测试（RED 证据：expected city-lab but
+  was TENANT-001 ×2）→ 8/8 绿；AuthSessionTest 一处 UUID 兜底断言改钉 city-lab（同 ruling
+  修测试钉正确语义）；全量 141 测试绿。
 
 - feat(impl): **M05 数据统计 summary/stats 两 op 落地（报告汇总 + 仪表盘统计）——ktor
   域切片批 Task 4（2026-12-16，REQ-2026-046 大切片批方案 A 第二仓）**——数据缝

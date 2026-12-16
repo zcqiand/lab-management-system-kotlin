@@ -229,7 +229,9 @@ class AuthSessionTest {
     val token = jwt.issue("USER-A", null)
     val (status, body) = withApp(FakeSaasAuth(), FakeSaasMe()) { it.getJson("/api/auth/me", token) }
     assertEquals(HttpStatusCode.OK, status)
-    assertEquals("TENANT-001", bodyField(body, "currentTenantId")) // defaultTenant 兜底
+    // defaultTenant 兜底——T5/Review Fix Round 1：会话面兜底取 code（key 形），demo 行
+    // tenantId 是 UUID 形不落 currentTenantId（原钉 TENANT-001 是 UUID 分歧面，修测试钉 key）
+    assertEquals("city-lab", bodyField(body, "currentTenantId"))
     assertTrue(body.contains("TENANT-003"))
   }
 

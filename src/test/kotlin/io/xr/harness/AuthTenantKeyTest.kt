@@ -196,6 +196,18 @@ class AuthTenantKeyTest {
     )
   }
 
+  @Test
+  @Fn(["M00.F01.I01"])
+  fun `me cache miss directory fallback currentTenantId is key`() {
+    // Review Fix Round 1：defaultTenant() 兜底分支同族——demo 行 tenantId 是 UUID 形，
+    // 会话面兜底必须取 code（key 形），禁 UUID 漏进 me currentTenantId
+    val (status, body) =
+        withApp { client -> client.getWith("/api/auth/me", jwt.issue("USER-A", null)) }
+    assertEquals(HttpStatusCode.OK, status)
+    val obj = Json.parseToJsonElement(body).jsonObject
+    assertEquals("city-lab", obj["currentTenantId"]!!.jsonPrimitive.content)
+  }
+
   // === switch-tenant（M00.F02.I01）：按 key 命中；UUID 形不再命中 ===
 
   @Test
@@ -213,8 +225,27 @@ class AuthTenantKeyTest {
 
   @Test
   @Fn(["M00.F02.I01"])
+  fun `switch tenant on cache miss directory branch reissues key claim`() {
+    // Review Fix Round 1：无登录缓存（快照 miss）落目录 demo 行——行 tenantId 是 UUID 形
+    // 字面量、code 才是 key。按 key 命中后换发必须 target.code，否则 claim 回吐 UUID →
+    // Task 1-4 域过滤按 claim 对 lab 表 text 列静默落空
+    val (status, body) =
+        withApp { client ->
+          client.postJson(
+              "/api/auth/switch-tenant",
+              """{"tenantId":"city-lab"}""",
+              jwt.issue("USER-A", "seed"),
+          )
+        }
+    assertEquals(HttpStatusCode.OK, status)
+    val token = Json.parseToJsonElement(body).jsonObject["token"]!!.jsonPrimitive.content
+    assertEquals("city-lab", jwt.verify(token).get("tenant_id", String::class.java))
+  }
+
+  @Test
+  @Fn(["M00.F02.I01"])
   fun `switch tenant by uuid no longer matches membership`() {
-    // UUID 形是 saas IdP 面语义，会话面按 key 匹配——UUID 请求 404（不回退不双兼容）
+    // UUID 形是 saas IdP 面语义，会话面按 key 匹配——登录缓存行（key 形）下 UUID 请求 404
     val (status, body) =
         withApp { client ->
           val token = client.loginForToken()

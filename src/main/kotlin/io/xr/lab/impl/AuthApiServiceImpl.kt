@@ -116,7 +116,9 @@ class AuthApiServiceImpl(
     return CurrentUserSession(
         user = user,
         tenants = directory.tenantsOf(user.username),
-        currentTenantId = claims.get("tenant_id") as? String ?: directory.defaultTenant().tenantId,
+        // 目录兜底分支同族（Review Fix Round 1）：demo 行 tenantId 是 UUID 形，会话面兜底取
+        // code（key 形）——禁 UUID 漏进 me currentTenantId（域过滤按 key 语义）
+        currentTenantId = claims.get("tenant_id") as? String ?: directory.defaultTenant().code,
     )
   }
 
@@ -128,13 +130,17 @@ class AuthApiServiceImpl(
     val user = resolveUser(claims)
     val tenantId = switchTenantRequest.tenantId
     val known = membershipCache.get(user.id) ?: directory.tenantsOf(user.username)
-    // 会话面按 key 命中（T5）：membership 行 tenantId 已是 key 形；code 兜同值匹配覆盖目录
-    // demo 行（快照 miss 分支 tenantId 仍 UUID 形字面量）——不回退、不双兼容 UUID 形
+    // 会话面按 key 命中（T5）：membership 行 tenantId==code==key 形；目录 demo 行（快照 miss
+    // 分支）tenantId 仍是 UUID 形字面量，靠 code 匹配命中。匹配面 tenantId/code 双侧——UUID 形
+    // 输入在 demo 分支经 tenantId 匹配仍可命中（fixture 形状如此），但换发恒 target.code（key
+    // 形双分支成立：membership 行 code==tenantId==key，demo 行 code 才是 key），claim 不回吐
+    // UUID（Review Fix Round 1）
     val target =
         known.firstOrNull { it.tenantId == tenantId || it.code == tenantId }
             ?: throw NotFoundError("Tenant not found")
-    // 命中换发：新 access 带 tenant_id=目标；saas refresh 不透传（第 4 参 null→placeholder）
-    return session(user, target.tenantId, known, null)
+    // 命中换发：新 access 带 tenant_id=target.code（key 形——域过滤按 claim 对 lab 表 text 列）；
+    // saas refresh 不透传（第 4 参 null→placeholder）
+    return session(user, target.code, known, null)
   }
 
   override suspend fun authGetMenus(call: RoutingCall): List<MenuNode> {
