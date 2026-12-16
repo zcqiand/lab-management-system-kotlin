@@ -11,6 +11,28 @@
 
 ## [Unreleased]
 
+- feat(impl): **M03 接样单域 14 op 全落地（CRUD I01-I06 + 7 阶段全 act + 任务分配 + history）——ktor
+  域切片批 Task 3（2026-12-16，REQ-2026-046 大切片批方案 A 第二仓）**——数据缝 `impl/Db.kt` 扩
+  ReceiptRepository（8 方法 seam：listPage 三态 filter/keyword/分页、setTask、actForStage、
+  historyOf、delete）+ 状态机单源 `impl/ReceiptFlow.kt`（ActStage 七阶映射 + receiptTransitionTo
+  纯函数：submit→下一阶/return→上一阶/withdraw 仅 receiving；applyFlowAction：history append
+  action 真值（5.75）+ lastSubmittedBy submit 写/withdraw 清/return 保留（5.69）+ submit 达
+  issuance 补 issuedAt + archived 终态只收 submit 自转移 audit reason "archived: post-archive
+  audit"）+ 真实现 `impl/ExposedRepos.kt` 扩 ExposedReceiptRepository（receipts 全列 insert/
+  copy，filter 三态裸 SQL jsonb_array_length/jsonb_array_elements（Exposed 无 jsonb 映射，
+  RawSqlPredicate 缝），SQLSTATE 23503→400 "contractId 不存在"（nextjs oracle 契约面）/
+  23505→400 commission_code 撞键，orderBy commissionDate DESC/commissionCode ASC 家族约定）
+  + `impl/ReceiptsApiServiceImpl.kt`（delegate 三钉同 contracts：永不直接 respond / 每 op 首
+  行 requireBearer / 租户收口只吃 claim；7 act 端点共用 act() 缝：operator 空串→400
+  "operator is required" 校验先于 id 查找（SSOT nextjs act-route 顺序），page/pageSize 回显
+  请求值越界不 clamp（单裁 2026-12-16））+ 组合根 ReceiptsApi() 挂载（harnessModule 8 参数
+  缝）。TDD 29 测试（RED 证据：路由未挂载 29/29 断言红在案 → 挂载后 29/29 绿）@Fn 锚
+  M03.F01.I01-I06/I08 + M03.F02.I01/I05 + M03.F03.I12 + M03.F05.I07 + M03.F06.I05 +
+  M03.F07.I05 + M03.F08.I05 全 trace；镜像树 M03.F02/F05/F06/F07/F08 五 F 行 + 14 I 行登记
+  （tree_change mirror 免批，REQ-2026-046，令牌一写一焚在案）；fold-in：CHANGELOG Task 1
+  条目截断残行清理（BASE 2 处→1 处）。gate L0-L5 全绿。fn map 拟加行已列报告待人批落笔
+  （suite scripts/ 受保护，模型不可写）。兄弟仓同步清单：contract-test 仓 kotlin 断言面随
+  本批接线（Task 6，另笔）。
 - feat(impl): **M03.F03 样品/检测记录 CRUD + I11 人工改判 + M03.F01.I07 ext 整体替换落地——ktor
   域切片批 Task 2（2026-12-16，REQ-2026-046 大切片批方案 A 第二仓）**——数据缝扩 `impl/Db.kt`
   （SampleRepository/TestRecordRepository 接口 + DEFAULT_PAGE/DEFAULT_PAGE_SIZE 从 contracts 提升
@@ -31,8 +53,6 @@
   令牌一写一焚在案）。gate L0-L5 全绿。fn map 拟加行已列报告待人批落笔（suite scripts/ 受保护，
   模型不可写）。兄弟仓同步清单：saas-django（Task 3 同批进行中）、contract-test 仓 kotlin 断言面
   随本批接线（Task 6，另笔）。
-- feat(impl): **M02.F01 合同管理五 op 落地——ktor 域切片批 Task 1（2026-12-16，REQ-2026-046
-
 - feat(impl): **M02.F01 合同管理五 op 落地——ktor 域切片批 Task 1（2026-12-16，REQ-2026-046
   大切片批方案 A 第二仓）**——数据缝 `impl/Db.kt`（ContractRepository 接口 + PageResult +
   DATABASE_URL→r2dbc URL 转换 + 组合根默认装配懒建）+ 真实现 `impl/ExposedRepos.kt`

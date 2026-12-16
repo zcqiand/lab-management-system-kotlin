@@ -3,11 +3,18 @@ package io.xr.lab.impl
 import io.xr.lab.shared.models.Contract
 import io.xr.lab.shared.models.ContractStatus
 import io.xr.lab.shared.models.CreateContractRequest
+import io.xr.lab.shared.models.CreateSampleReceiptRequest
 import io.xr.lab.shared.models.CreateSampleRequest
 import io.xr.lab.shared.models.CreateTestRecordRequest
+import io.xr.lab.shared.models.FlowAction
+import io.xr.lab.shared.models.FlowActionResult
+import io.xr.lab.shared.models.FlowHistoryEntry
+import io.xr.lab.shared.models.FlowStatus
 import io.xr.lab.shared.models.Sample
+import io.xr.lab.shared.models.SampleReceipt
 import io.xr.lab.shared.models.TestRecord
 import io.xr.lab.shared.models.UpdateContractRequest
+import io.xr.lab.shared.models.UpdateSampleReceiptRequest
 import io.xr.lab.shared.models.UpdateSampleRequest
 import io.xr.lab.shared.models.UpdateTestRecordRequest
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
@@ -128,6 +135,89 @@ interface TestRecordRepository {
   suspend fun delete(tenantId: String, id: String): Boolean
 }
 
+/**
+ * receipts 域 repository seam（M03.F01.I01-I08 + M03.F02.I01/I05 + M03.F03.I12 + M03.F05-F08 各 act
+ * 收敛行；Task 3）。 真实现走 Exposed+R2DBC、测试经 harnessModule 参数缝注 fake——L4 无网无库。 租户过滤一律显式传参（token claim 解出后进
+ * repo），repo 不再兜底（ADR-0019 同款禁令）。 act 状态机纯函数在 ReceiptFlow.kt 单源，本 seam 只管行读写。
+ */
+interface ReceiptRepository {
+  /**
+   * contractId/flowStatus 精确过滤；filter 三态（not_yet/submitted，无 flowStatus = 全环节语义，nextjs oracle
+   * listReceiptsDb 同款）；keyword 过滤 commissionCode/reportCode/receivedBy 大小写不敏感 contains； 排序
+   * commissionDate DESC, commissionCode ASC（springboot SampleReceiptRepository 家族约定，同日期平局防堆序漂移）。
+   * page 1 基、pageSize 已由 service 归一（≥1）。
+   */
+  // 契约 query 参数面（contractId/flowStatus/filter/keyword+分页 7 项）是 GET /api/receipts 的 seam
+  // 形状本身，参数名逐个点名比打包 filter 对象更贴 oracle
+  @Suppress("LongParameterList")
+  suspend fun listPage(
+      tenantId: String,
+      contractId: String?,
+      flowStatus: FlowStatus?,
+      filter: String?,
+      keyword: String?,
+      page: Int,
+      pageSize: Int,
+  ): PageResult<SampleReceipt>
+
+  suspend fun findById(tenantId: String, id: String): SampleReceipt?
+
+  /**
+   * id/时间戳由 repo 行物化面生成（UUID 形态，与 contracts/samples 约定一致）；flowStatus=receiving 起步 +
+   * flowHistory=[]（M03.F01.I03 行说明）+ ext 默认 {} + retestMode 默认 none（DB 列默认同值）。
+   * contractId/categoryCode FK 违反（23503）→ BadRequestError（nextjs 23503→400 契约面同款）； commissionCode
+   * 同租户撞键（23505）→ BadRequestError。
+   */
+  suspend fun create(tenantId: String, request: CreateSampleReceiptRequest): SampleReceipt
+
+  /**
+   * PATCH 语义：request 非空字段覆盖、其余保持；flowStatus/flowHistory/assignee/报告面列不在 DTO 不可改；目标不存在返回
+   * null（service 翻 404）。
+   */
+  suspend fun update(
+      tenantId: String,
+      id: String,
+      request: UpdateSampleReceiptRequest,
+  ): SampleReceipt?
+
+  /**
+   * M03.F02.I01 任务分配：只覆盖 assigneeId/assigneeName/plannedTestDate 三列 + updatedAt 盖戳；目标不存在返回 null。
+   */
+  suspend fun setTask(
+      tenantId: String,
+      id: String,
+      assigneeId: String?,
+      assigneeName: String?,
+      plannedTestDate: String?,
+  ): SampleReceipt?
+
+  /**
+   * 7 阶段全 act 模式（stage-guard 版，oracle actForStageDb 同款）：ids 逐单独立事务、单条失败不拖垮整批， 每单返回
+   * FlowActionResult（ok=false 给 message，不抛——not found/stage mismatch/invalid transition 都是 ok:false
+   * 面）。
+   */
+  // FlowActionRequest 逐字段展开（ids/action/operator/reason）+ stage 缝 = act 调用面的 seam 形状本身（三钉收口在 service
+  // 层）
+  @Suppress("LongParameterList")
+  suspend fun actForStage(
+      tenantId: String,
+      stage: ActStage,
+      ids: List<String>,
+      action: FlowAction,
+      operator: String,
+      reason: String?,
+  ): List<FlowActionResult>
+
+  /** 流程历史（jsonb 展开 List）；目标不存在返回 null（service 翻 404），存在但无历史返回空列表。 */
+  suspend fun historyOf(tenantId: String, id: String): List<FlowHistoryEntry>?
+
+  /**
+   * 目标不存在返回 false（service 翻 404——CT 幂等钉：重复删 404）。samples FK CASCADE 随行（DB 侧 samples_receipt_fk
+   * onDelete cascade）。
+   */
+  suspend fun delete(tenantId: String, id: String): Boolean
+}
+
 /** 同 URL 连接复用（多域 repos 共池；R2dbcDatabase 线程安全，connect 懒建真连接随首笔事务）。 */
 private val r2dbcDatabases = java.util.concurrent.ConcurrentHashMap<String, R2dbcDatabase>()
 
@@ -145,3 +235,6 @@ fun sampleRepository(databaseUrl: String): SampleRepository =
 
 fun testRecordRepository(databaseUrl: String): TestRecordRepository =
     ExposedTestRecordRepository(sharedR2dbcDatabase(databaseUrl))
+
+fun receiptRepository(databaseUrl: String): ReceiptRepository =
+    ExposedReceiptRepository(sharedR2dbcDatabase(databaseUrl))

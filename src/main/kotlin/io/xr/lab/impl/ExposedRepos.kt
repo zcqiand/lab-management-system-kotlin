@@ -1,16 +1,26 @@
 package io.xr.lab.impl
 
 import io.xr.lab.entity.ContractsTable
+import io.xr.lab.entity.SampleReceiptsTable
 import io.xr.lab.entity.SamplesTable
 import io.xr.lab.entity.TestRecordsTable
 import io.xr.lab.shared.models.Contract
 import io.xr.lab.shared.models.ContractStatus
 import io.xr.lab.shared.models.CreateContractRequest
+import io.xr.lab.shared.models.CreateSampleReceiptRequest
 import io.xr.lab.shared.models.CreateSampleRequest
 import io.xr.lab.shared.models.CreateTestRecordRequest
+import io.xr.lab.shared.models.FlowAction
+import io.xr.lab.shared.models.FlowActionResult
+import io.xr.lab.shared.models.FlowHistoryEntry
+import io.xr.lab.shared.models.FlowStatus
+import io.xr.lab.shared.models.ReceiptResult
+import io.xr.lab.shared.models.RetestMode
 import io.xr.lab.shared.models.Sample
+import io.xr.lab.shared.models.SampleReceipt
 import io.xr.lab.shared.models.TestRecord
 import io.xr.lab.shared.models.UpdateContractRequest
+import io.xr.lab.shared.models.UpdateSampleReceiptRequest
 import io.xr.lab.shared.models.UpdateSampleRequest
 import io.xr.lab.shared.models.UpdateTestRecordRequest
 import java.time.Instant
@@ -18,18 +28,24 @@ import java.time.OffsetDateTime
 import java.util.UUID
 import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.coroutines.flow.toList
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.Op
+import org.jetbrains.exposed.v1.core.QueryBuilder
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.like
 import org.jetbrains.exposed.v1.core.lowerCase
+import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.r2dbc.ExposedR2dbcException
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
@@ -286,7 +302,12 @@ private fun extToJson(ext: Map<String, String>): JsonElement = buildJsonObject {
 
 private fun jsonToExt(element: JsonElement): Map<String, String> =
     when (element) {
-      is JsonObject -> element.entries.associate { (key, value) -> key to value.toString() }
+      is JsonObject ->
+          element.entries.associate { (key, value) ->
+            // JsonPrimitive.toString() 是带引号的序列化形（"B1"）——字符串值必须取 content 原值，
+            // 否则 ext 读回全值带引号（round-trip 不等，Task 3 修正）
+            key to ((value as? JsonPrimitive)?.content ?: value.toString())
+          }
       else -> emptyMap()
     }
 
@@ -711,5 +732,545 @@ class ExposedTestRecordRepository(private val db: R2dbcDatabase) : TestRecordRep
           updatedAt = Timestamps.text(row[TestRecordsTable.updatedAt]),
           standardCode = row[TestRecordsTable.standardCode],
           verdict = row[TestRecordsTable.verdict],
+      )
+}
+
+/**
+ * jsonb string 数组（judgment_basis/testing_basis/test_parameters）↔ List<String>。 null 列保持 null、
+ * 空数组保持空列表（nextjs jsonb 直通同形）。
+ */
+private fun stringListFromJson(element: JsonElement?): List<String>? =
+    (element as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }
+
+private fun stringListToJson(values: List<String>?): JsonElement? = values?.let { list ->
+  buildJsonArray { list.forEach { add(JsonPrimitive(it)) } }
+}
+
+/** flow_history jsonb ↔ List<FlowHistoryEntry>（action/from/to 枚举值域 DB CHECK 兜底，条目不全 fail-fast）。 */
+private fun historyFromJson(element: JsonElement): List<FlowHistoryEntry> =
+    (element as? JsonArray)?.mapNotNull { entry ->
+      val obj = entry as? JsonObject ?: return@mapNotNull null
+      fun str(key: String): String = (obj[key] as? JsonPrimitive)?.content ?: ""
+      FlowHistoryEntry(
+          action = FlowAction.fromValue(str("action")),
+          from = FlowStatus.fromValue(str("from")),
+          to = FlowStatus.fromValue(str("to")),
+          operator = str("operator"),
+          at = str("at"),
+          reason = (obj["reason"] as? JsonPrimitive)?.content,
+      )
+    } ?: emptyList()
+
+private fun historyToJson(entries: List<FlowHistoryEntry>): JsonElement = buildJsonArray {
+  entries.forEach { entry ->
+    add(
+        buildJsonObject {
+          put("action", JsonPrimitive(entry.action.value))
+          put("from", JsonPrimitive(entry.from.value))
+          put("to", JsonPrimitive(entry.to.value))
+          put("operator", JsonPrimitive(entry.operator))
+          put("at", JsonPrimitive(entry.at))
+          entry.reason?.let { put("reason", JsonPrimitive(it)) }
+        },
+    )
+  }
+}
+
+/** 裸 SQL 布尔谓词（jsonb_array_length / jsonb_array_elements exists 族——Exposed 无 jsonb 函数映射）。 */
+private class RawSqlPredicate(private val sql: String) : Op<Boolean>() {
+  override fun toQueryBuilder(queryBuilder: QueryBuilder) {
+    queryBuilder.append(sql)
+  }
+}
+
+/** 全限定列名（WHERE 裸 SQL 内引用；无参数拼接，值面全是 enum/常量字面量）。 */
+private fun qualified(column: Column<*>): String =
+    "${column.table.tableName}.${column.nameInDatabaseCase()}"
+
+/**
+ * receipts 域真实现（M03.F01.I01-I08 + M03.F02.I01/I05 + M03.F03.I12 + M03.F05-F08 act 收敛行；域切片批 Task 3）。
+ * 排序 commissionDate DESC, commissionCode ASC（家族约定，同日期平局防堆序漂移，nextjs oracle 同款）；
+ * idx_receipts_tenant_commission 唯一索引（同租户 commission_code 撞）→ 400、contract/category FK（23503）→ 400；
+ * act 状态机语义在 ReceiptFlow.kt 纯函数单源（oracle actForStageDb 逐条镜像）。
+ */
+class ExposedReceiptRepository(private val db: R2dbcDatabase) : ReceiptRepository {
+
+  override suspend fun listPage(
+      tenantId: String,
+      contractId: String?,
+      flowStatus: FlowStatus?,
+      filter: String?,
+      keyword: String?,
+      page: Int,
+      pageSize: Int,
+  ): PageResult<SampleReceipt> =
+      suspendTransaction(db) {
+        val total =
+            SampleReceiptsTable.selectAll()
+                .where { receiptsWhere(tenantId, contractId, flowStatus, filter, keyword) }
+                .count()
+        val rows =
+            SampleReceiptsTable.selectAll()
+                .where { receiptsWhere(tenantId, contractId, flowStatus, filter, keyword) }
+                .orderBy(
+                    SampleReceiptsTable.commissionDate to SortOrder.DESC,
+                    SampleReceiptsTable.commissionCode to SortOrder.ASC,
+                )
+                .limit(pageSize)
+                .offset((page - 1).toLong() * pageSize)
+                .toList()
+        PageResult(rows.map(::toReceipt), total)
+      }
+
+  override suspend fun findById(tenantId: String, id: String): SampleReceipt? =
+      suspendTransaction(db) {
+        SampleReceiptsTable.selectAll()
+            .where { (SampleReceiptsTable.id eq id) and (SampleReceiptsTable.tenantId eq tenantId) }
+            .limit(1)
+            .singleOrNull()
+            ?.let(::toReceipt)
+      }
+
+  override suspend fun create(
+      tenantId: String,
+      request: CreateSampleReceiptRequest,
+  ): SampleReceipt {
+    val receipt = buildReceipt(tenantId, request)
+    insertReceipt(receipt)
+    return receipt
+  }
+
+  /**
+   * id/时间戳由 repo 行物化面生成（UUID 形态）；flowStatus=receiving 起步 + flowHistory=[] + ext={} + retestMode 缺省
+   * none。
+   */
+  private fun buildReceipt(tenantId: String, request: CreateSampleReceiptRequest): SampleReceipt {
+    val now = Instant.now().toString()
+    return SampleReceipt(
+        id = UUID.randomUUID().toString(),
+        tenantId = tenantId,
+        contractId = request.contractId,
+        commissionCode = request.commissionCode,
+        commissionDate = request.commissionDate,
+        categoryCode = request.categoryCode,
+        receivedBy = request.receivedBy,
+        sampleSource = request.sampleSource,
+        testCategory = request.testCategory,
+        flowStatus = FlowStatus.receiving,
+        flowHistory = emptyList(),
+        createdAt = now,
+        updatedAt = now,
+        commissionRegisterCode = request.commissionRegisterCode,
+        commissionRegisterDate = request.commissionRegisterDate,
+        projectName = request.projectName,
+        clientUnit = request.clientUnit,
+        buildingUnit = request.buildingUnit,
+        supervisorUnit = request.supervisorUnit,
+        constructionUnit = request.constructionUnit,
+        witnessUnit = request.witnessUnit,
+        samplingLocation = request.samplingLocation,
+        witness = request.witness,
+        witnessPhone = request.witnessPhone,
+        inspector = request.inspector,
+        inspectorPhone = request.inspectorPhone,
+        testEnvironment = request.testEnvironment,
+        mainEquipment = request.mainEquipment,
+        testOperator = request.testOperator,
+        testStartDate = request.testStartDate,
+        testEndDate = request.testEndDate,
+        originalRecordNo = request.originalRecordNo,
+        retestMode = request.retestMode ?: RetestMode.none,
+        remark = request.remark,
+        judgmentBasis = request.judgmentBasis,
+        testingBasis = request.testingBasis,
+        testParameters = request.testParameters,
+    )
+  }
+
+  // SQLSTATE 映射面（23503 FK / 23505 撞键 / rethrow）三出口是错误转换形状本身，合并会吃掉可读的逐码分支（Task 2 正典延续）
+  @Suppress("ThrowsCount")
+  private suspend fun insertReceipt(receipt: SampleReceipt) {
+    try {
+      suspendTransaction(db) {
+        SampleReceiptsTable.insert {
+          it[SampleReceiptsTable.id] = receipt.id
+          it[contractId] = receipt.contractId
+          it[commissionCode] = receipt.commissionCode
+          it[commissionDate] = receipt.commissionDate
+          it[commissionRegisterCode] = receipt.commissionRegisterCode
+          it[commissionRegisterDate] = receipt.commissionRegisterDate
+          it[categoryCode] = receipt.categoryCode
+          it[projectName] = receipt.projectName
+          it[clientUnit] = receipt.clientUnit
+          it[buildingUnit] = receipt.buildingUnit
+          it[supervisorUnit] = receipt.supervisorUnit
+          it[constructionUnit] = receipt.constructionUnit
+          it[witnessUnit] = receipt.witnessUnit
+          it[samplingLocation] = receipt.samplingLocation
+          it[witness] = receipt.witness
+          it[witnessPhone] = receipt.witnessPhone
+          it[inspector] = receipt.inspector
+          it[inspectorPhone] = receipt.inspectorPhone
+          it[receivedBy] = receipt.receivedBy
+          it[sampleSource] = receipt.sampleSource
+          it[testCategory] = receipt.testCategory
+          it[testEnvironment] = receipt.testEnvironment
+          it[mainEquipment] = receipt.mainEquipment
+          it[testOperator] = receipt.testOperator
+          it[testStartDate] = receipt.testStartDate
+          it[testEndDate] = receipt.testEndDate
+          it[originalRecordNo] = receipt.originalRecordNo
+          // 参数名 retestMode 遮蔽列引用，须全限定（Task 2 samples 同款）
+          it[SampleReceiptsTable.retestMode] = receipt.retestMode?.value ?: "none"
+          it[remark] = receipt.remark
+          it[judgmentBasis] = stringListToJson(receipt.judgmentBasis)
+          it[testingBasis] = stringListToJson(receipt.testingBasis)
+          it[testParameters] = stringListToJson(receipt.testParameters)
+          it[SampleReceiptsTable.ext] = JsonObject(emptyMap())
+          it[flowStatus] = receipt.flowStatus.value
+          it[flowHistory] = historyToJson(receipt.flowHistory)
+          it[SampleReceiptsTable.lastSubmittedBy] = null
+          it[createdAt] = Timestamps.parse(receipt.createdAt)
+          it[updatedAt] = Timestamps.parse(receipt.updatedAt)
+          it[SampleReceiptsTable.tenantId] = receipt.tenantId
+        }
+      }
+    } catch (err: ExposedR2dbcException) {
+      // 判定优先 sqlState（Task 2 review 正典：sqlState + message 兜底）
+      if (err.sqlState == "23503" || err.message?.contains("violates foreign key") == true) {
+        // nextjs oracle：contract/category FK 23503 → 400 契约面（CONTRACT_NOT_FOUND），不是 500
+        throw BadRequestError("contractId 不存在")
+      }
+      if (err.sqlState == "23505" || err.message?.contains("duplicate key") == true) {
+        throw BadRequestError("commission_code duplicated for tenant: ${receipt.commissionCode}")
+      }
+      throw err
+    }
+  }
+
+  override suspend fun update(
+      tenantId: String,
+      id: String,
+      request: UpdateSampleReceiptRequest,
+  ): SampleReceipt? =
+      suspendTransaction(db) {
+        val existing =
+            SampleReceiptsTable.selectAll()
+                .where {
+                  (SampleReceiptsTable.id eq id) and (SampleReceiptsTable.tenantId eq tenantId)
+                }
+                .limit(1)
+                .singleOrNull()
+                ?.let(::toReceipt)
+        if (existing == null) {
+          null
+        } else {
+          val merged = mergeRequest(existing, request)
+          SampleReceiptsTable.update({
+            (SampleReceiptsTable.id eq id) and (SampleReceiptsTable.tenantId eq tenantId)
+          }) {
+            it[contractId] = merged.contractId
+            it[commissionCode] = merged.commissionCode
+            it[commissionDate] = merged.commissionDate
+            it[commissionRegisterCode] = merged.commissionRegisterCode
+            it[commissionRegisterDate] = merged.commissionRegisterDate
+            it[categoryCode] = merged.categoryCode
+            it[projectName] = merged.projectName
+            it[clientUnit] = merged.clientUnit
+            it[buildingUnit] = merged.buildingUnit
+            it[supervisorUnit] = merged.supervisorUnit
+            it[constructionUnit] = merged.constructionUnit
+            it[witnessUnit] = merged.witnessUnit
+            it[samplingLocation] = merged.samplingLocation
+            it[witness] = merged.witness
+            it[witnessPhone] = merged.witnessPhone
+            it[inspector] = merged.inspector
+            it[inspectorPhone] = merged.inspectorPhone
+            it[receivedBy] = merged.receivedBy
+            it[sampleSource] = merged.sampleSource
+            it[testCategory] = merged.testCategory
+            it[testEnvironment] = merged.testEnvironment
+            it[mainEquipment] = merged.mainEquipment
+            it[testOperator] = merged.testOperator
+            it[testStartDate] = merged.testStartDate
+            it[testEndDate] = merged.testEndDate
+            it[originalRecordNo] = merged.originalRecordNo
+            it[SampleReceiptsTable.retestMode] = merged.retestMode?.value ?: "none"
+            it[remark] = merged.remark
+            it[judgmentBasis] = stringListToJson(merged.judgmentBasis)
+            it[testingBasis] = stringListToJson(merged.testingBasis)
+            it[testParameters] = stringListToJson(merged.testParameters)
+            it[updatedAt] = Timestamps.parse(merged.updatedAt)
+          }
+          merged
+        }
+      }
+
+  override suspend fun setTask(
+      tenantId: String,
+      id: String,
+      assigneeId: String?,
+      assigneeName: String?,
+      plannedTestDate: String?,
+  ): SampleReceipt? =
+      suspendTransaction(db) {
+        val existing =
+            SampleReceiptsTable.selectAll()
+                .where {
+                  (SampleReceiptsTable.id eq id) and (SampleReceiptsTable.tenantId eq tenantId)
+                }
+                .limit(1)
+                .singleOrNull()
+                ?.let(::toReceipt)
+        if (existing == null) {
+          null
+        } else {
+          val merged =
+              existing.copy(
+                  assigneeId = assigneeId,
+                  assigneeName = assigneeName,
+                  plannedTestDate = plannedTestDate,
+                  updatedAt = Instant.now().toString(),
+              )
+          SampleReceiptsTable.update({
+            (SampleReceiptsTable.id eq id) and (SampleReceiptsTable.tenantId eq tenantId)
+          }) {
+            // 参数名 assigneeId/assigneeName/plannedTestDate 遮蔽列引用，须全限定
+            it[SampleReceiptsTable.assigneeId] = merged.assigneeId
+            it[SampleReceiptsTable.assigneeName] = merged.assigneeName
+            it[SampleReceiptsTable.plannedTestDate] = merged.plannedTestDate
+            it[updatedAt] = Timestamps.parse(merged.updatedAt)
+          }
+          merged
+        }
+      }
+
+  /**
+   * 7 阶段全 act（stage-guard）：ids 逐单独立事务（oracle「单条失败不拖垮整批」）；not found/stage mismatch/invalid
+   * transition 都返回 ok:false，不抛异常不 404（CT receipts-act 形状：2xx 裸数组）。
+   */
+  override suspend fun actForStage(
+      tenantId: String,
+      stage: ActStage,
+      ids: List<String>,
+      action: FlowAction,
+      operator: String,
+      reason: String?,
+  ): List<FlowActionResult> {
+    val required = stage.required
+    return ids.map { id ->
+      suspendTransaction(db) {
+        val existing =
+            SampleReceiptsTable.selectAll()
+                .where {
+                  (SampleReceiptsTable.id eq id) and (SampleReceiptsTable.tenantId eq tenantId)
+                }
+                .limit(1)
+                .singleOrNull()
+                ?.let(::toReceipt)
+        when {
+          existing == null ->
+              FlowActionResult(id = id, ok = false, message = "Receipt not found: $id")
+          existing.flowStatus != required ->
+              FlowActionResult(
+                  id = id,
+                  ok = false,
+                  message =
+                      "Stage mismatch: requires ${required.value} but is ${existing.flowStatus.value}",
+              )
+          else -> {
+            val to = receiptTransitionTo(required, existing.flowStatus, action)
+            if (to == null) {
+              FlowActionResult(
+                  id = id,
+                  ok = false,
+                  message =
+                      "Invalid transition from ${existing.flowStatus.value} with ${action.value}",
+              )
+            } else {
+              val merged =
+                  applyFlowAction(
+                      existing,
+                      action,
+                      to,
+                      operator,
+                      reason
+                          ?: if (required == FlowStatus.archived) ARCHIVED_AUDIT_REASON else null,
+                      Instant.now().toString(),
+                  )
+              SampleReceiptsTable.update({
+                (SampleReceiptsTable.id eq id) and (SampleReceiptsTable.tenantId eq tenantId)
+              }) {
+                it[flowStatus] = merged.flowStatus.value
+                it[flowHistory] = historyToJson(merged.flowHistory)
+                it[SampleReceiptsTable.lastSubmittedBy] = merged.lastSubmittedBy
+                it[issuedAt] = merged.issuedAt?.let(Timestamps::parse)
+                it[updatedAt] = Timestamps.parse(merged.updatedAt)
+              }
+              FlowActionResult(id = id, ok = true, flowStatus = to)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  override suspend fun historyOf(tenantId: String, id: String): List<FlowHistoryEntry>? =
+      findById(tenantId, id)?.flowHistory
+
+  override suspend fun delete(tenantId: String, id: String): Boolean =
+      suspendTransaction(db) {
+        SampleReceiptsTable.deleteWhere {
+          (SampleReceiptsTable.id eq id) and (SampleReceiptsTable.tenantId eq tenantId)
+        } > 0
+      }
+
+  /**
+   * 租户收口 + contractId/flowStatus 精确 + filter 三态（oracle listReceiptsDb 逐条镜像）+ keyword
+   * （commissionCode/reportCode/receivedBy ilike）。
+   */
+  private fun receiptsWhere(
+      tenantId: String,
+      contractId: String?,
+      flowStatus: FlowStatus?,
+      filter: String?,
+      keyword: String?,
+  ): Op<Boolean> {
+    var op: Op<Boolean> = SampleReceiptsTable.tenantId eq tenantId
+    if (!contractId.isNullOrBlank()) op = op and (SampleReceiptsTable.contractId eq contractId)
+    when (filter?.takeIf { it.isNotBlank() }) {
+      // not_yet = 停在本环节待提交（无 flowStatus 时 = 无流转记录的新单）
+      "not_yet" ->
+          op =
+              op and
+                  (flowStatus?.let { SampleReceiptsTable.flowStatus eq it.value }
+                      ?: rawPredicate(
+                          "jsonb_array_length(${qualified(SampleReceiptsTable.flowHistory)}) = 0",
+                      ))
+      // submitted = 已从本环节 submit 至下一环节（history 有 submit from 本环节且当前不在本环节）；
+      // 无 flowStatus 时 = 有流转记录且记录了提交人（last_submitted_by 收紧锁，5.69）
+      "submitted" ->
+          op =
+              op and
+                  (flowStatus?.let {
+                    (SampleReceiptsTable.flowStatus neq it.value) and
+                        rawPredicate(
+                            "exists (select 1 from jsonb_array_elements(" +
+                                "${qualified(SampleReceiptsTable.flowHistory)}) h " +
+                                "where h->>'action' = 'submit' and h->>'from' = '${it.value}')",
+                        )
+                  }
+                      ?: rawPredicate(
+                          "jsonb_array_length(${qualified(SampleReceiptsTable.flowHistory)}) > 0 and " +
+                              "${qualified(SampleReceiptsTable.lastSubmittedBy)} is not null",
+                      ))
+      else ->
+          if (flowStatus != null) op = op and (SampleReceiptsTable.flowStatus eq flowStatus.value)
+    }
+    if (!keyword.isNullOrBlank()) {
+      val pattern = "%${keyword.trim().lowercase()}%"
+      op =
+          op and
+              ((SampleReceiptsTable.commissionCode.lowerCase() like pattern) or
+                  (SampleReceiptsTable.reportCode.lowerCase() like pattern) or
+                  (SampleReceiptsTable.receivedBy.lowerCase() like pattern))
+    }
+    return op
+  }
+
+  private fun rawPredicate(sql: String): Op<Boolean> = RawSqlPredicate(sql)
+
+  private fun mergeRequest(
+      existing: SampleReceipt,
+      request: UpdateSampleReceiptRequest,
+  ): SampleReceipt =
+      existing.copy(
+          contractId = coalesce(request.contractId, existing.contractId),
+          commissionCode = coalesce(request.commissionCode, existing.commissionCode),
+          commissionDate = coalesce(request.commissionDate, existing.commissionDate),
+          commissionRegisterCode =
+              coalesce(request.commissionRegisterCode, existing.commissionRegisterCode),
+          commissionRegisterDate =
+              coalesce(request.commissionRegisterDate, existing.commissionRegisterDate),
+          categoryCode = coalesce(request.categoryCode, existing.categoryCode),
+          projectName = coalesce(request.projectName, existing.projectName),
+          clientUnit = coalesce(request.clientUnit, existing.clientUnit),
+          buildingUnit = coalesce(request.buildingUnit, existing.buildingUnit),
+          supervisorUnit = coalesce(request.supervisorUnit, existing.supervisorUnit),
+          constructionUnit = coalesce(request.constructionUnit, existing.constructionUnit),
+          witnessUnit = coalesce(request.witnessUnit, existing.witnessUnit),
+          samplingLocation = coalesce(request.samplingLocation, existing.samplingLocation),
+          witness = coalesce(request.witness, existing.witness),
+          witnessPhone = coalesce(request.witnessPhone, existing.witnessPhone),
+          inspector = coalesce(request.inspector, existing.inspector),
+          inspectorPhone = coalesce(request.inspectorPhone, existing.inspectorPhone),
+          receivedBy = coalesce(request.receivedBy, existing.receivedBy),
+          sampleSource = coalesce(request.sampleSource, existing.sampleSource),
+          testCategory = coalesce(request.testCategory, existing.testCategory),
+          testEnvironment = coalesce(request.testEnvironment, existing.testEnvironment),
+          mainEquipment = coalesce(request.mainEquipment, existing.mainEquipment),
+          testOperator = coalesce(request.testOperator, existing.testOperator),
+          testStartDate = coalesce(request.testStartDate, existing.testStartDate),
+          testEndDate = coalesce(request.testEndDate, existing.testEndDate),
+          originalRecordNo = coalesce(request.originalRecordNo, existing.originalRecordNo),
+          retestMode = coalesce(request.retestMode, existing.retestMode),
+          remark = coalesce(request.remark, existing.remark),
+          judgmentBasis = coalesce(request.judgmentBasis, existing.judgmentBasis),
+          testingBasis = coalesce(request.testingBasis, existing.testingBasis),
+          testParameters = coalesce(request.testParameters, existing.testParameters),
+          updatedAt = Instant.now().toString(),
+      )
+
+  /** PATCH 合并原语（`?:` 的命名形态）——全字段镜像 nextjs oracle merge 语义。 */
+  private fun <T> coalesce(requested: T?, current: T): T = requested ?: current
+
+  private fun toReceipt(row: ResultRow): SampleReceipt =
+      SampleReceipt(
+          id = row[SampleReceiptsTable.id],
+          tenantId = row[SampleReceiptsTable.tenantId],
+          contractId = row[SampleReceiptsTable.contractId],
+          commissionCode = row[SampleReceiptsTable.commissionCode],
+          commissionDate = row[SampleReceiptsTable.commissionDate],
+          categoryCode = row[SampleReceiptsTable.categoryCode],
+          receivedBy = row[SampleReceiptsTable.receivedBy],
+          sampleSource = row[SampleReceiptsTable.sampleSource],
+          testCategory = row[SampleReceiptsTable.testCategory],
+          flowStatus = FlowStatus.fromValue(row[SampleReceiptsTable.flowStatus]),
+          flowHistory = historyFromJson(row[SampleReceiptsTable.flowHistory]),
+          createdAt = Timestamps.text(row[SampleReceiptsTable.createdAt]),
+          updatedAt = Timestamps.text(row[SampleReceiptsTable.updatedAt]),
+          commissionRegisterCode = row[SampleReceiptsTable.commissionRegisterCode],
+          commissionRegisterDate = row[SampleReceiptsTable.commissionRegisterDate],
+          projectName = row[SampleReceiptsTable.projectName],
+          clientUnit = row[SampleReceiptsTable.clientUnit],
+          buildingUnit = row[SampleReceiptsTable.buildingUnit],
+          supervisorUnit = row[SampleReceiptsTable.supervisorUnit],
+          constructionUnit = row[SampleReceiptsTable.constructionUnit],
+          witnessUnit = row[SampleReceiptsTable.witnessUnit],
+          samplingLocation = row[SampleReceiptsTable.samplingLocation],
+          witness = row[SampleReceiptsTable.witness],
+          witnessPhone = row[SampleReceiptsTable.witnessPhone],
+          inspector = row[SampleReceiptsTable.inspector],
+          inspectorPhone = row[SampleReceiptsTable.inspectorPhone],
+          testEnvironment = row[SampleReceiptsTable.testEnvironment],
+          mainEquipment = row[SampleReceiptsTable.mainEquipment],
+          testOperator = row[SampleReceiptsTable.testOperator],
+          testStartDate = row[SampleReceiptsTable.testStartDate],
+          testEndDate = row[SampleReceiptsTable.testEndDate],
+          originalRecordNo = row[SampleReceiptsTable.originalRecordNo],
+          retestMode = RetestMode.fromValue(row[SampleReceiptsTable.retestMode]),
+          remark = row[SampleReceiptsTable.remark],
+          judgmentBasis = stringListFromJson(row[SampleReceiptsTable.judgmentBasis]),
+          testingBasis = stringListFromJson(row[SampleReceiptsTable.testingBasis]),
+          testParameters = stringListFromJson(row[SampleReceiptsTable.testParameters]),
+          lastSubmittedBy = row[SampleReceiptsTable.lastSubmittedBy],
+          assigneeId = row[SampleReceiptsTable.assigneeId],
+          assigneeName = row[SampleReceiptsTable.assigneeName],
+          plannedTestDate = row[SampleReceiptsTable.plannedTestDate],
+          reportCode = row[SampleReceiptsTable.reportCode],
+          reportDate = row[SampleReceiptsTable.reportDate],
+          conclusion = row[SampleReceiptsTable.conclusion],
+          result = row[SampleReceiptsTable.result]?.let { ReceiptResult.fromValue(it) },
+          issuedAt = row[SampleReceiptsTable.issuedAt]?.let(Timestamps::text),
       )
 }

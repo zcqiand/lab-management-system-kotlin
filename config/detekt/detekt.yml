@@ -3,12 +3,14 @@ build:
 complexity:
   TooManyFunctions:
     active: true
-    excludes: ['**/HarnessTraceListener.kt', '**/AuthApiServiceImpl.kt', '**/ExposedRepos.kt']
+    excludes: ['**/HarnessTraceListener.kt', '**/AuthApiServiceImpl.kt', '**/ExposedRepos.kt', '**/ReceiptsApiServiceImpl.kt']
     # HarnessTraceListener：porter 类职责单一，10 个小私有方法是形态本身（Phase 1 终审修复项）
     # AuthApiServiceImpl：auth 会话链镜像 fastapi auth_impl 单模块——10 个 contract op + 镜像
     # helper 同住一类是 delegate 缝的形态本身（ADR-0047），拆类反而断开镜像对照（Phase 5 终验）
     # ExposedRepos.kt：5 个 override + 行物化/插入/PATCH 合并/查询过滤 helper 全与 Table 列面
     # 强耦合（21 列 insert/copy），拆文件反断列面单点对照（域切片批 Task 1）
+    # ReceiptsApiServiceImpl.kt：14 contract op（CRUD 5 + history + task + 7 act 端点）是
+    # 生成区 delegate 接口面的 1:1 镜像（ADR-0047 缝形态），拆类反断 op 对照（域切片批 Task 3）
   LongParameterList:
     active: true
     constructorThreshold: 8
@@ -17,7 +19,9 @@ complexity:
 naming:
   MatchingDeclarationName:
     active: true
-    excludes: ['**/ExposedRepos.kt']
+    excludes: ['**/ExposedRepos.kt', '**/ReceiptFlow.kt']
     # ExposedRepos.kt：域 repos 真实现集合文件（域切片批 Task 1 contracts 单实现起步，
     # Task 2-4 samples/receipts/test-records 照同一 seam 模式续入本文件）——按域集合
     # 命名而非单类命名是 seam 形状本身（Db.kt 接口缝同侧，2026-12-15 批）
+    # ReceiptFlow.kt：act 状态机纯函数集合文件（ActStage 枚举 + 转移/落行纯函数 + 缺省
+    # reason 常量同住一类是语义单源形状本身，域切片批 Task 3）
