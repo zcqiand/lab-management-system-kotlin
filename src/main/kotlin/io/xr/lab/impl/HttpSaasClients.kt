@@ -186,16 +186,14 @@ class HttpSaasMeClient(private val cfg: AppConfig) : SaasMeClient {
     )
   }
 
-  override suspend fun listMyMenus(accessToken: String, appCode: String): List<SaasMenuNode> {
+  override suspend fun listMyMenusMap(accessToken: String): Map<String, List<SaasMenuNode>> {
     val payload =
         sendForJson(bearerGetRequest(cfg.saasBaseUrl, "/api/v1/me/menus", accessToken), "me/menus")
-    val tree =
-        (outboundJson.parseToJsonElement(payload) as? JsonObject)?.get(appCode)
-            ?: JsonArray(emptyList())
-    return outboundJson.decodeFromString(
-        kotlinx.serialization.builtins.ListSerializer(SaasMenuNode.serializer()),
-        tree.toString(),
-    )
+    val obj = outboundJson.parseToJsonElement(payload) as? JsonObject ?: return emptyMap()
+    val serializer = kotlinx.serialization.builtins.ListSerializer(SaasMenuNode.serializer())
+    return obj.entries.associate { (appCode, tree) ->
+      appCode to outboundJson.decodeFromString(serializer, tree.toString())
+    }
   }
 
   override suspend fun whoami(accessToken: String): SaasCurrentUser =

@@ -12,6 +12,8 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import io.xr.lab.impl.ConfigUserDirectory
 import io.xr.lab.impl.JwtIssuer
+import io.xr.lab.impl.LAB_APP_CODE
+import io.xr.lab.impl.LAB_APP_CODE_EN
 import io.xr.lab.impl.SaasAuthClient
 import io.xr.lab.impl.SaasAvailableTenant
 import io.xr.lab.impl.SaasCurrentUser
@@ -23,6 +25,7 @@ import io.xr.lab.impl.SaasPlatformTenant
 import io.xr.lab.impl.SaasTenantMembership
 import io.xr.lab.impl.SaasToken
 import io.xr.lab.impl.SaasUpstreamError
+import io.xr.lab.impl.appCodeForLocale
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
@@ -71,6 +74,8 @@ class AuthSessionTest {
   private class FakeSaasMe(
       private val tenants: () -> List<SaasPlatformTenant> = { emptyList() },
       private val menus: () -> List<SaasMenuNode> = { emptyList() },
+      // null = saas 侧整键缺失（B 案 as-hit 钉点：双键补空后 en 请求 200 []）
+      private val enMenus: (() -> List<SaasMenuNode>)? = { emptyList() },
       private val whoami: () -> SaasCurrentUser = { throw SaasUpstreamError("no stub") },
       private val myTenants: () -> List<SaasTenantMembership> = {
         throw SaasUpstreamError("no stub")
@@ -79,8 +84,10 @@ class AuthSessionTest {
     override suspend fun listPlatformTenants(accessToken: String): List<SaasPlatformTenant> =
         tenants()
 
-    override suspend fun listMyMenus(accessToken: String, appCode: String): List<SaasMenuNode> =
-        menus()
+    override suspend fun listMyMenusMap(accessToken: String): Map<String, List<SaasMenuNode>> {
+      val base = mapOf(LAB_APP_CODE to menus())
+      return if (enMenus == null) base else base + (LAB_APP_CODE_EN to enMenus())
+    }
 
     override suspend fun whoami(accessToken: String): SaasCurrentUser = whoami()
 
@@ -158,6 +165,20 @@ class AuthSessionTest {
 
   private suspend fun HttpClient.getJson(path: String, token: String? = null) =
       getWith(path, token = token)
+
+  private suspend fun HttpClient.getWithHeader(
+      path: String,
+      token: String? = null,
+      name: String,
+      value: String,
+  ): Pair<HttpStatusCode, String> {
+    val resp =
+        get(path) {
+          token?.let { header("Authorization", "Bearer $it") }
+          header(name, value)
+        }
+    return resp.status to resp.bodyAsText()
+  }
 
   /** 登录并返回 token（密码登录即写双快照，Phase 4 doLogin 链）。 */
   private suspend fun HttpClient.loginForToken(): String {
@@ -373,6 +394,122 @@ class AuthSessionTest {
         withApp(FakeSaasAuth(), FakeSaasMe()) { it.getJson("/api/auth/menus", token) }
     assertEquals(HttpStatusCode.ServiceUnavailable, status)
     assertTrue(body.contains("MENUS_UNAVAILABLE"), "实收: $body")
+  }
+
+  // === B 案镜像波（2026-12-29，正典=lab-nextjs menu-snapshot.ts / menus route）===
+
+  @Test
+  @Fn(["M01.F04.I01"])
+  fun `app code for locale maps en family to en twin key`() {
+    assertEquals(LAB_APP_CODE_EN, appCodeForLocale("en"))
+    assertEquals(LAB_APP_CODE_EN, appCodeForLocale("en-US"))
+    assertEquals(LAB_APP_CODE_EN, appCodeForLocale("EN-GB"))
+    assertEquals(LAB_APP_CODE, appCodeForLocale("zh-CN"))
+    assertEquals(LAB_APP_CODE, appCodeForLocale("ja"))
+    assertEquals(LAB_APP_CODE, appCodeForLocale("garbage"))
+    assertEquals(LAB_APP_CODE, appCodeForLocale(null))
+    assertEquals(LAB_APP_CODE, appCodeForLocale(""))
+  }
+
+  @Test
+  @Fn(["M01.F04.I01"])
+  fun `menus with accept language en returns en tree`() {
+    val (status, body) =
+        withApp(
+            FakeSaasAuth(
+                login = twoTenantLogin,
+                service = { SaasToken(accessToken = "svc-at", refreshToken = "svc-rt") },
+            ),
+            FakeSaasMe(
+                enMenus = {
+                  listOf(
+                      SaasMenuNode(
+                          id = "e0",
+                          code = "dash-en",
+                          title = "Dashboard",
+                          type = "page",
+                          sortOrder = 1,
+                      ),
+                  )
+                },
+            ),
+        ) { client ->
+          val token = client.loginForToken()
+          client.getWithHeader(
+              "/api/auth/menus",
+              token = token,
+              name = "Accept-Language",
+              value = "en-US,en;q=0.9",
+          )
+        }
+    assertEquals(HttpStatusCode.OK, status)
+    val roots = Json.parseToJsonElement(body).jsonArray
+    assertEquals(listOf("e0"), roots.map { it.jsonObject["id"]!!.jsonPrimitive.content })
+    assertEquals("Dashboard", roots[0].jsonObject["label"]!!.jsonPrimitive.content)
+  }
+
+  @Test
+  @Fn(["M01.F04.I01"])
+  fun `menus without accept language falls back to base tree`() {
+    val (status, body) =
+        withApp(
+            FakeSaasAuth(
+                login = twoTenantLogin,
+                service = { SaasToken(accessToken = "svc-at", refreshToken = "svc-rt") },
+            ),
+            FakeSaasMe(
+                menus = {
+                  listOf(SaasMenuNode(id = "m0", code = "audit", type = "page", sortOrder = 1))
+                },
+                enMenus = {
+                  listOf(
+                      SaasMenuNode(
+                          id = "e0",
+                          code = "dash-en",
+                          title = "Dashboard",
+                          type = "page",
+                          sortOrder = 1,
+                      ),
+                  )
+                },
+            ),
+        ) { client ->
+          val token = client.loginForToken()
+          client.getJson("/api/auth/menus", token)
+        }
+    assertEquals(HttpStatusCode.OK, status)
+    val roots = Json.parseToJsonElement(body).jsonArray
+    assertEquals(listOf("m0"), roots.map { it.jsonObject["id"]!!.jsonPrimitive.content })
+  }
+
+  @Test
+  @Fn(["M01.F04.I01"])
+  fun `menus with en header when saas en key missing returns empty tree as hit`() {
+    val (status, body) =
+        withApp(
+            FakeSaasAuth(
+                login = twoTenantLogin,
+                service = { SaasToken(accessToken = "svc-at", refreshToken = "svc-rt") },
+            ),
+            // enMenus = null → saas 侧整键缺失：双键补空后 en 请求命中空树 200 []，
+            // 绝不跨键回退 base 树（正典 pin 点）
+            FakeSaasMe(
+                menus = {
+                  listOf(SaasMenuNode(id = "m0", code = "audit", type = "page", sortOrder = 1))
+                },
+                enMenus = null,
+            ),
+        ) { client ->
+          val token = client.loginForToken()
+          client.getWithHeader(
+              "/api/auth/menus",
+              token = token,
+              name = "Accept-Language",
+              value = "en-US",
+          )
+        }
+    assertEquals(HttpStatusCode.OK, status)
+    assertEquals("[]", body)
   }
 
   // === permissions（M01.F04.I02）===

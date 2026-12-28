@@ -57,7 +57,7 @@ class AuthSsoAuthorizeBindingTest {
     override suspend fun listPlatformTenants(accessToken: String): List<SaasPlatformTenant> =
         throw SaasUpstreamError("no stub")
 
-    override suspend fun listMyMenus(accessToken: String, appCode: String): List<SaasMenuNode> =
+    override suspend fun listMyMenusMap(accessToken: String): Map<String, List<SaasMenuNode>> =
         throw SaasUpstreamError("no stub")
 
     override suspend fun whoami(

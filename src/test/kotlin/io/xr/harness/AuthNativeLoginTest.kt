@@ -9,6 +9,8 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import io.xr.lab.impl.InvalidGrantError
 import io.xr.lab.impl.JwtIssuer
+import io.xr.lab.impl.LAB_APP_CODE
+import io.xr.lab.impl.LAB_APP_CODE_EN
 import io.xr.lab.impl.SaasAuthClient
 import io.xr.lab.impl.SaasAvailableTenant
 import io.xr.lab.impl.SaasCurrentUser
@@ -68,8 +70,8 @@ class AuthNativeLoginTest {
     override suspend fun listPlatformTenants(accessToken: String): List<SaasPlatformTenant> =
         tenants()
 
-    override suspend fun listMyMenus(accessToken: String, appCode: String): List<SaasMenuNode> =
-        menus()
+    override suspend fun listMyMenusMap(accessToken: String): Map<String, List<SaasMenuNode>> =
+        mapOf(LAB_APP_CODE to menus(), LAB_APP_CODE_EN to emptyList())
 
     override suspend fun whoami(accessToken: String): SaasCurrentUser =
         throw SaasUpstreamError("no stub")

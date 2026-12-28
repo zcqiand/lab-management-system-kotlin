@@ -75,8 +75,8 @@ class AuthTenantKeyTest {
     override suspend fun listPlatformTenants(accessToken: String): List<SaasPlatformTenant> =
         tenants()
 
-    override suspend fun listMyMenus(accessToken: String, appCode: String): List<SaasMenuNode> =
-        emptyList()
+    override suspend fun listMyMenusMap(accessToken: String): Map<String, List<SaasMenuNode>> =
+        emptyMap()
 
     override suspend fun whoami(accessToken: String): SaasCurrentUser =
         throw SaasUpstreamError("no stub")

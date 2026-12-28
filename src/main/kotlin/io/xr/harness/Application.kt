@@ -88,7 +88,7 @@ fun Application.harnessModule(
     summary: SummaryRepository = summaryRepository(cfg.databaseUrl),
 ) {
   val jwt = JwtIssuer(cfg.jwtSigningKey, cfg.jwtIssuer, cfg.jwtTtlSeconds, cfg.jwtRefreshTtlSeconds)
-  val menuCache = SnapshotCache.create<List<MenuNode>>()
+  val menuCache = SnapshotCache.create<Map<String, List<MenuNode>>>()
   val membershipCache = SnapshotCache.create<List<MyTenant>>()
 
   // decimal 支撑件注线（2026-12-13 techreq decimal 契约批，queue 件 2 lab-kotlin，镜像 android）：

@@ -13,6 +13,8 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import io.xr.lab.impl.ConfigUserDirectory
 import io.xr.lab.impl.JwtIssuer
+import io.xr.lab.impl.LAB_APP_CODE
+import io.xr.lab.impl.LAB_APP_CODE_EN
 import io.xr.lab.impl.SaasAuthClient
 import io.xr.lab.impl.SaasCurrentUser
 import io.xr.lab.impl.SaasLoginResponse
@@ -84,8 +86,8 @@ class AuthRefreshTest {
     override suspend fun listPlatformTenants(accessToken: String): List<SaasPlatformTenant> =
         emptyList()
 
-    override suspend fun listMyMenus(accessToken: String, appCode: String): List<SaasMenuNode> =
-        menus()
+    override suspend fun listMyMenusMap(accessToken: String): Map<String, List<SaasMenuNode>> =
+        mapOf(LAB_APP_CODE to menus(), LAB_APP_CODE_EN to emptyList())
 
     override suspend fun whoami(accessToken: String): SaasCurrentUser = whoami()
 

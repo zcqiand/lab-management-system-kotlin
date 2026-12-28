@@ -21,7 +21,7 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import org.slf4j.LoggerFactory
 
-private const val LAB_APP_CODE = "lab-management"
+// LAB_APP_CODE/LAB_APP_CODE_EN/appCodeForLocale 上收 SnapshotCaches.kt（B 案镜像波）
 private const val DEV_PLACEHOLDER_REFRESH = "dev-placeholder"
 private const val FALLBACK_ROLE = "member"
 private const val FALLBACK_USER = "unknown"
@@ -78,7 +78,7 @@ class AuthApiServiceImpl(
     private val jwt: JwtIssuer,
     private val saasAuth: SaasAuthClient,
     private val saasMe: SaasMeClient,
-    private val menuCache: SnapshotCache<List<MenuNode>>,
+    private val menuCache: SnapshotCache<Map<String, List<MenuNode>>>,
     private val membershipCache: SnapshotCache<List<MyTenant>>,
 ) : AuthApiDelegate {
 
@@ -145,7 +145,15 @@ class AuthApiServiceImpl(
 
   override suspend fun authGetMenus(call: RoutingCall): List<MenuNode> {
     val claims = requireBearer(call, jwt)
-    return menuCache.get(claims.subject)
+    // B 案镜像波：快照=双树 Record<appCode, tree>，按 Accept-Language 选键；键缺失=miss 503，
+    // 绝不跨键 fallback（正典 pin 点）
+    val snapshot =
+        menuCache.get(claims.subject)
+            ?: throw MenusUnavailableError(
+                "menu snapshot unavailable for user ${claims.subject}; re-login to refresh",
+            )
+    val appCode = menusAppCodeFrom(call.request.headers["Accept-Language"])
+    return snapshot[appCode]
         ?: throw MenusUnavailableError(
             "menu snapshot unavailable for user ${claims.subject}; re-login to refresh",
         )
@@ -371,7 +379,14 @@ class AuthApiServiceImpl(
   /** 瞬时用户 token 窗口的菜单快照（refresh/SSO 链共用；失败只 warn 不阻塞）。 */
   private suspend fun cacheMenus(userId: String, accessToken: String) {
     try {
-      menuCache.put(userId, mapSaasMenus(saasMe.listMyMenus(accessToken, LAB_APP_CODE)))
+      val menuMap = saasMe.listMyMenusMap(accessToken)
+      menuCache.put(
+          userId,
+          mapOf(
+              LAB_APP_CODE to mapSaasMenus(menuMap[LAB_APP_CODE] ?: emptyList()),
+              LAB_APP_CODE_EN to mapSaasMenus(menuMap[LAB_APP_CODE_EN] ?: emptyList()),
+          ),
+      )
     } catch (err: UnauthorizedClientError) {
       logMenuFailure(userId, err)
     } catch (err: InvalidGrantError) {

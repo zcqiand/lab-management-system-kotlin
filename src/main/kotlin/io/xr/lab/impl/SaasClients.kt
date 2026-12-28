@@ -89,7 +89,15 @@ interface SaasMeClient {
 
   suspend fun listPlatformTenants(accessToken: String): List<SaasPlatformTenant>
 
-  suspend fun listMyMenus(accessToken: String, appCode: String): List<SaasMenuNode>
+  /**
+   * GET /api/v1/me/menus 全量 Map<appCode, tree>（B 案镜像波：无参全量拉，双键落快照；saas 侧缺键如实缺——由调用方 cacheMenus
+   * 补空树）。
+   */
+  suspend fun listMyMenusMap(accessToken: String): Map<String, List<SaasMenuNode>>
+
+  /** 按 appCode 取子树（委托全量 Map）。 */
+  suspend fun listMyMenus(accessToken: String, appCode: String): List<SaasMenuNode> =
+      listMyMenusMap(accessToken)[appCode] ?: emptyList()
 
   suspend fun whoami(accessToken: String): SaasCurrentUser
 

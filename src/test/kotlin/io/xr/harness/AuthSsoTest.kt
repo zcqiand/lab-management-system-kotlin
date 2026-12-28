@@ -78,8 +78,8 @@ class AuthSsoTest {
     override suspend fun listPlatformTenants(accessToken: String): List<SaasPlatformTenant> =
         emptyList()
 
-    override suspend fun listMyMenus(accessToken: String, appCode: String): List<SaasMenuNode> =
-        emptyList()
+    override suspend fun listMyMenusMap(accessToken: String): Map<String, List<SaasMenuNode>> =
+        emptyMap()
 
     override suspend fun whoami(accessToken: String): SaasCurrentUser = whoami()
 

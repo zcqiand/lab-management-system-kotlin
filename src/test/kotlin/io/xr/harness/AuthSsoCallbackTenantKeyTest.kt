@@ -78,8 +78,8 @@ class AuthSsoCallbackTenantKeyTest {
             SaasPlatformTenant(id = "TENANT-001", name = "市住建工程质量检测中心", tenantKey = "acme"),
         )
 
-    override suspend fun listMyMenus(accessToken: String, appCode: String): List<SaasMenuNode> =
-        emptyList()
+    override suspend fun listMyMenusMap(accessToken: String): Map<String, List<SaasMenuNode>> =
+        emptyMap()
 
     override suspend fun whoami(accessToken: String): SaasCurrentUser =
         SaasCurrentUser(
