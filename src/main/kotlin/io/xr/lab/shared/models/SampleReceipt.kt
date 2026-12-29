@@ -36,34 +36,53 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  * @param commissionRegisterCode 委托登记编号
  * @param commissionRegisterDate 委托登记日期
  * @param projectName 工程名称
+ * @param projectNameI18n 五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
  * @param clientUnit 委托单位
+ * @param clientUnitI18n clientUnit五语孪生（refdata-i18n ①）
  * @param buildingUnit 建设单位
+ * @param buildingUnitI18n buildingUnit五语孪生（refdata-i18n ①）
  * @param supervisorUnit 监理单位
+ * @param supervisorUnitI18n supervisorUnit五语孪生（refdata-i18n ①）
  * @param constructionUnit 施工单位
+ * @param constructionUnitI18n constructionUnit五语孪生（refdata-i18n ①）
  * @param witnessUnit 见证单位
+ * @param witnessUnitI18n witnessUnit五语孪生（refdata-i18n ①）
  * @param samplingLocation 取样地点
+ * @param samplingLocationI18n samplingLocation五语孪生（refdata-i18n ①）
  * @param witness 见证人
+ * @param witnessI18n witness五语孪生（refdata-i18n ①）
  * @param witnessPhone 见证人电话
  * @param inspector 取样人
+ * @param inspectorI18n inspector五语孪生（refdata-i18n ①）
  * @param inspectorPhone 取样人电话
+ * @param receivedByI18n receivedBy五语孪生（refdata-i18n ①）
+ * @param sampleSourceI18n sampleSource五语孪生（refdata-i18n ①）
+ * @param testCategoryI18n testCategory五语孪生（refdata-i18n ①）
  * @param testEnvironment 检测环境
+ * @param testEnvironmentI18n testEnvironment五语孪生（refdata-i18n ①）
  * @param mainEquipment 主要设备
+ * @param mainEquipmentI18n mainEquipment五语孪生（refdata-i18n ①）
  * @param testOperator 检测人员
+ * @param testOperatorI18n testOperator五语孪生（refdata-i18n ①）
  * @param testStartDate 检测开始日期
  * @param testEndDate 检测结束日期
  * @param originalRecordNo 原始记录编号
  * @param retestMode 复验方式
  * @param remark 备注
+ * @param remarkI18n remark五语孪生（refdata-i18n ①）
  * @param judgmentBasis 判定依据标准 code 数组
  * @param testingBasis 检测依据标准 code 数组
  * @param testParameters 检测参数 code 数组
  * @param lastSubmittedBy 最近一次提交人
+ * @param lastSubmittedByI18n lastSubmittedBy五语孪生（refdata-i18n ①）
  * @param assigneeId 检测任务负责人 ID
  * @param assigneeName 检测任务负责人姓名
+ * @param assigneeNameI18n assigneeName五语孪生（refdata-i18n ①）
  * @param plannedTestDate 计划检测日期
  * @param reportCode 报告编号
  * @param reportDate 报告日期
  * @param conclusion 报告结论
+ * @param conclusionI18n conclusion五语孪生（refdata-i18n ①）
  * @param result 检测结果（通过/不通过/未评定）
  * @param issuedAt 报告签发时间
  */
@@ -117,45 +136,90 @@ data class SampleReceipt(
     /* 工程名称 */
     @kotlinx.serialization.SerialName("projectName")
     val projectName: kotlin.String? = null,
+    /* 五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+    @kotlinx.serialization.SerialName("projectNameI18n")
+    val projectNameI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 委托单位 */
     @kotlinx.serialization.SerialName("clientUnit")
     val clientUnit: kotlin.String? = null,
+    /* clientUnit五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("clientUnitI18n")
+    val clientUnitI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 建设单位 */
     @kotlinx.serialization.SerialName("buildingUnit")
     val buildingUnit: kotlin.String? = null,
+    /* buildingUnit五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("buildingUnitI18n")
+    val buildingUnitI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 监理单位 */
     @kotlinx.serialization.SerialName("supervisorUnit")
     val supervisorUnit: kotlin.String? = null,
+    /* supervisorUnit五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("supervisorUnitI18n")
+    val supervisorUnitI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 施工单位 */
     @kotlinx.serialization.SerialName("constructionUnit")
     val constructionUnit: kotlin.String? = null,
+    /* constructionUnit五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("constructionUnitI18n")
+    val constructionUnitI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 见证单位 */
     @kotlinx.serialization.SerialName("witnessUnit")
     val witnessUnit: kotlin.String? = null,
+    /* witnessUnit五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("witnessUnitI18n")
+    val witnessUnitI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 取样地点 */
     @kotlinx.serialization.SerialName("samplingLocation")
     val samplingLocation: kotlin.String? = null,
+    /* samplingLocation五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("samplingLocationI18n")
+    val samplingLocationI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 见证人 */
     @kotlinx.serialization.SerialName("witness")
     val witness: kotlin.String? = null,
+    /* witness五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("witnessI18n")
+    val witnessI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 见证人电话 */
     @kotlinx.serialization.SerialName("witnessPhone")
     val witnessPhone: kotlin.String? = null,
     /* 取样人 */
     @kotlinx.serialization.SerialName("inspector")
     val inspector: kotlin.String? = null,
+    /* inspector五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("inspectorI18n")
+    val inspectorI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 取样人电话 */
     @kotlinx.serialization.SerialName("inspectorPhone")
     val inspectorPhone: kotlin.String? = null,
+    /* receivedBy五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("receivedByI18n")
+    val receivedByI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
+    /* sampleSource五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("sampleSourceI18n")
+    val sampleSourceI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
+    /* testCategory五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("testCategoryI18n")
+    val testCategoryI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 检测环境 */
     @kotlinx.serialization.SerialName("testEnvironment")
     val testEnvironment: kotlin.String? = null,
+    /* testEnvironment五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("testEnvironmentI18n")
+    val testEnvironmentI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 主要设备 */
     @kotlinx.serialization.SerialName("mainEquipment")
     val mainEquipment: kotlin.String? = null,
+    /* mainEquipment五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("mainEquipmentI18n")
+    val mainEquipmentI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 检测人员 */
     @kotlinx.serialization.SerialName("testOperator")
     val testOperator: kotlin.String? = null,
+    /* testOperator五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("testOperatorI18n")
+    val testOperatorI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 检测开始日期 */
     @kotlinx.serialization.SerialName("testStartDate")
     val testStartDate: kotlin.String? = null,
@@ -171,6 +235,9 @@ data class SampleReceipt(
     /* 备注 */
     @kotlinx.serialization.SerialName("remark")
     val remark: kotlin.String? = null,
+    /* remark五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("remarkI18n")
+    val remarkI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 判定依据标准 code 数组 */
     @kotlinx.serialization.SerialName("judgmentBasis")
     val judgmentBasis: kotlin.collections.List<kotlin.String>? = null,
@@ -183,12 +250,18 @@ data class SampleReceipt(
     /* 最近一次提交人 */
     @kotlinx.serialization.SerialName("lastSubmittedBy")
     val lastSubmittedBy: kotlin.String? = null,
+    /* lastSubmittedBy五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("lastSubmittedByI18n")
+    val lastSubmittedByI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 检测任务负责人 ID */
     @kotlinx.serialization.SerialName("assigneeId")
     val assigneeId: kotlin.String? = null,
     /* 检测任务负责人姓名 */
     @kotlinx.serialization.SerialName("assigneeName")
     val assigneeName: kotlin.String? = null,
+    /* assigneeName五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("assigneeNameI18n")
+    val assigneeNameI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 计划检测日期 */
     @kotlinx.serialization.SerialName("plannedTestDate")
     val plannedTestDate: kotlin.String? = null,
@@ -201,6 +274,9 @@ data class SampleReceipt(
     /* 报告结论 */
     @kotlinx.serialization.SerialName("conclusion")
     val conclusion: kotlin.String? = null,
+    /* conclusion五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("conclusionI18n")
+    val conclusionI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 检测结果（通过/不通过/未评定） */
     @kotlinx.serialization.SerialName("result")
     val result: ReceiptResult? = null,
@@ -227,24 +303,72 @@ data class SampleReceipt(
             
             
             
+            projectNameI18n?.forEach { (key, value) ->
+    }
+    
+            
+            clientUnitI18n?.forEach { (key, value) ->
+    }
+    
+            
+            buildingUnitI18n?.forEach { (key, value) ->
+    }
+    
+            
+            supervisorUnitI18n?.forEach { (key, value) ->
+    }
+    
+            
+            constructionUnitI18n?.forEach { (key, value) ->
+    }
+    
+            
+            witnessUnitI18n?.forEach { (key, value) ->
+    }
+    
+            
+            samplingLocationI18n?.forEach { (key, value) ->
+    }
+    
+            
+            witnessI18n?.forEach { (key, value) ->
+    }
+    
+            
+            
+            inspectorI18n?.forEach { (key, value) ->
+    }
+    
+            
+            receivedByI18n?.forEach { (key, value) ->
+    }
+    
+            sampleSourceI18n?.forEach { (key, value) ->
+    }
+    
+            testCategoryI18n?.forEach { (key, value) ->
+    }
+    
+            
+            testEnvironmentI18n?.forEach { (key, value) ->
+    }
+    
+            
+            mainEquipmentI18n?.forEach { (key, value) ->
+    }
+    
+            
+            testOperatorI18n?.forEach { (key, value) ->
+    }
+    
             
             
             
             
             
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            
-            
+            remarkI18n?.forEach { (key, value) ->
+    }
+    
             judgmentBasis?.forEach {
     }
     
@@ -255,12 +379,21 @@ data class SampleReceipt(
     }
     
             
+            lastSubmittedByI18n?.forEach { (key, value) ->
+    }
+    
+            
+            
+            assigneeNameI18n?.forEach { (key, value) ->
+    }
+    
             
             
             
             
-            
-            
+            conclusionI18n?.forEach { (key, value) ->
+    }
+    
             
             
         }

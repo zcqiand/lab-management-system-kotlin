@@ -28,14 +28,24 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  * @param status 合同状态
  * @param createdAt 创建时间
  * @param updatedAt 更新时间
+ * @param clientUnitI18n 委托单位五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
+ * @param projectNameI18n 工程名称五语孪生（refdata-i18n ①）
  * @param projectLocation 工程地点
+ * @param projectLocationI18n 工程地点五语孪生（refdata-i18n ①）
+ * @param constructionUnitI18n 施工单位五语孪生（refdata-i18n ①）
  * @param inspectionSpecialtyCode 检测专项 code（逻辑引用 M06 检测专项，不强制）
  * @param buildingUnit 建设单位
+ * @param buildingUnitI18n 建设单位五语孪生（refdata-i18n ①）
  * @param supervisorUnit 监理单位
+ * @param supervisorUnitI18n 监理单位五语孪生（refdata-i18n ①）
  * @param inspectionPerson 送样人员
+ * @param inspectionPersonI18n 送样人员五语孪生（refdata-i18n ①）
  * @param inspectionPhone 送样人员电话
+ * @param witnessUnitI18n 见证单位五语孪生（refdata-i18n ①）
+ * @param witnessI18n 见证人五语孪生（refdata-i18n ①）
  * @param witnessPhone 见证人电话
  * @param contactPerson 联系人
+ * @param contactPersonI18n 联系人五语孪生（refdata-i18n ①）
  * @param contactPhone 联系电话
  * @param entrustedDate 签订日期
  */
@@ -74,30 +84,60 @@ data class Contract(
     /* 更新时间 */
     @kotlinx.serialization.SerialName("updatedAt")
     val updatedAt: kotlin.String,
+    /* 委托单位五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+    @kotlinx.serialization.SerialName("clientUnitI18n")
+    val clientUnitI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
+    /* 工程名称五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("projectNameI18n")
+    val projectNameI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 工程地点 */
     @kotlinx.serialization.SerialName("projectLocation")
     val projectLocation: kotlin.String? = null,
+    /* 工程地点五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("projectLocationI18n")
+    val projectLocationI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
+    /* 施工单位五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("constructionUnitI18n")
+    val constructionUnitI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 检测专项 code（逻辑引用 M06 检测专项，不强制） */
     @kotlinx.serialization.SerialName("inspectionSpecialtyCode")
     val inspectionSpecialtyCode: kotlin.String? = null,
     /* 建设单位 */
     @kotlinx.serialization.SerialName("buildingUnit")
     val buildingUnit: kotlin.String? = null,
+    /* 建设单位五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("buildingUnitI18n")
+    val buildingUnitI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 监理单位 */
     @kotlinx.serialization.SerialName("supervisorUnit")
     val supervisorUnit: kotlin.String? = null,
+    /* 监理单位五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("supervisorUnitI18n")
+    val supervisorUnitI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 送样人员 */
     @kotlinx.serialization.SerialName("inspectionPerson")
     val inspectionPerson: kotlin.String? = null,
+    /* 送样人员五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("inspectionPersonI18n")
+    val inspectionPersonI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 送样人员电话 */
     @kotlinx.serialization.SerialName("inspectionPhone")
     val inspectionPhone: kotlin.String? = null,
+    /* 见证单位五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("witnessUnitI18n")
+    val witnessUnitI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
+    /* 见证人五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("witnessI18n")
+    val witnessI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 见证人电话 */
     @kotlinx.serialization.SerialName("witnessPhone")
     val witnessPhone: kotlin.String? = null,
     /* 联系人 */
     @kotlinx.serialization.SerialName("contactPerson")
     val contactPerson: kotlin.String? = null,
+    /* 联系人五语孪生（refdata-i18n ①） */
+    @kotlinx.serialization.SerialName("contactPersonI18n")
+    val contactPersonI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 联系电话 */
     @kotlinx.serialization.SerialName("contactPhone")
     val contactPhone: kotlin.String? = null,
@@ -118,14 +158,44 @@ data class Contract(
             
             
             
+            clientUnitI18n?.forEach { (key, value) ->
+    }
+    
+            projectNameI18n?.forEach { (key, value) ->
+    }
+    
+            
+            projectLocationI18n?.forEach { (key, value) ->
+    }
+    
+            constructionUnitI18n?.forEach { (key, value) ->
+    }
+    
             
             
+            buildingUnitI18n?.forEach { (key, value) ->
+    }
+    
+            
+            supervisorUnitI18n?.forEach { (key, value) ->
+    }
+    
+            
+            inspectionPersonI18n?.forEach { (key, value) ->
+    }
+    
+            
+            witnessUnitI18n?.forEach { (key, value) ->
+    }
+    
+            witnessI18n?.forEach { (key, value) ->
+    }
+    
             
             
-            
-            
-            
-            
+            contactPersonI18n?.forEach { (key, value) ->
+    }
+    
             
             
         }

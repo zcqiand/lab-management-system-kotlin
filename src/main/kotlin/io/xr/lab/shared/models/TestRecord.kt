@@ -26,6 +26,7 @@ import io.xr.lab.shared.infrastructure.BadParameterException
  * @param createdAt 创建时间
  * @param updatedAt 更新时间
  * @param standardCode 检测依据标准 code（逻辑引用 M06，不强制）
+ * @param requirementI18n 技术要求快照五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列）
  * @param verdict 判定结论快照（自动/人工判定产物）
  */
 @Serializable
@@ -60,6 +61,9 @@ data class TestRecord(
     /* 检测依据标准 code（逻辑引用 M06，不强制） */
     @kotlinx.serialization.SerialName("standardCode")
     val standardCode: kotlin.String? = null,
+    /* 技术要求快照五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+    @kotlinx.serialization.SerialName("requirementI18n")
+    val requirementI18n: kotlin.collections.Map<kotlin.String, kotlin.String>? = null,
     /* 判定结论快照（自动/人工判定产物） */
     @kotlinx.serialization.SerialName("verdict")
     val verdict: kotlin.String? = null
@@ -78,6 +82,9 @@ data class TestRecord(
             
             
             
+            requirementI18n?.forEach { (key, value) ->
+    }
+    
             
         }
 }
