@@ -180,6 +180,26 @@ class AuthSessionTest {
     return resp.status to resp.bodyAsText()
   }
 
+  /** 直回整 Map 的菜单桩（五语六键用例）：登录链只触 listMyMenusMap，其余 no-op/桩错。 */
+  private fun fakeMeReturning(menuMap: Map<String, List<SaasMenuNode>>): SaasMeClient =
+      object : SaasMeClient {
+        override suspend fun listPlatformTenants(
+            accessToken: String,
+        ): List<SaasPlatformTenant> = emptyList()
+
+        override suspend fun listMyMenusMap(
+            accessToken: String,
+        ): Map<String, List<SaasMenuNode>> = menuMap
+
+        override suspend fun whoami(accessToken: String): SaasCurrentUser {
+          throw SaasUpstreamError("no stub")
+        }
+
+        override suspend fun listMyTenants(accessToken: String): List<SaasTenantMembership> {
+          throw SaasUpstreamError("no stub")
+        }
+      }
+
   /** 登录并返回 token（密码登录即写双快照，Phase 4 doLogin 链）。 */
   private suspend fun HttpClient.loginForToken(): String {
     val (_, body) = postJson("/api/auth/native-login", """{"username":"alice","password":"x"}""")
@@ -192,6 +212,17 @@ class AuthSessionTest {
 
   private fun bodyField(body: String, key: String): String? =
       Json.parseToJsonElement(body).jsonObject[key]?.jsonPrimitive?.contentOrNull
+
+  /** menus GET + Accept-Language 头（五语用例压缩形状：请求面各 1 行）。 */
+  private suspend fun HttpClient.menusWithAl(
+      token: String,
+      value: String,
+  ): Pair<HttpStatusCode, String> =
+      getWithHeader("/api/auth/menus", token = token, name = "Accept-Language", value = value)
+
+  /** menus 回包顶层 id 列表（五语用例断言锚）。 */
+  private fun menuIds(body: String): List<String> =
+      Json.parseToJsonElement(body).jsonArray.map { it.jsonObject["id"]!!.jsonPrimitive.content }
 
   // === me（M00.F01.I01）===
 
@@ -405,10 +436,30 @@ class AuthSessionTest {
     assertEquals(LAB_APP_CODE_EN, appCodeForLocale("en-US"))
     assertEquals(LAB_APP_CODE_EN, appCodeForLocale("EN-GB"))
     assertEquals(LAB_APP_CODE, appCodeForLocale("zh-CN"))
-    assertEquals(LAB_APP_CODE, appCodeForLocale("ja"))
     assertEquals(LAB_APP_CODE, appCodeForLocale("garbage"))
     assertEquals(LAB_APP_CODE, appCodeForLocale(null))
     assertEquals(LAB_APP_CODE, appCodeForLocale(""))
+  }
+
+  /**
+   * 五语补全（2026-12-31，alice-ja 空菜单实付）：ja/de/es 族 → 对应 per-locale 孪生键（精确或 `-` 前缀， 大小写不敏感）；zh-TW 族 → tw
+   * 孪生键；zh/zh-HK 等其余 zh 族 → base。
+   */
+  @Test
+  @Fn(["M01.F04.I01"])
+  fun `app code for locale maps ja de es zh-tw families to twin keys`() {
+    assertEquals("lab-management-ja", appCodeForLocale("ja"))
+    assertEquals("lab-management-ja", appCodeForLocale("ja-JP"))
+    assertEquals("lab-management-ja", appCodeForLocale("JA"))
+    assertEquals("lab-management-de", appCodeForLocale("de"))
+    assertEquals("lab-management-de", appCodeForLocale("de-DE"))
+    assertEquals("lab-management-es", appCodeForLocale("es"))
+    assertEquals("lab-management-es", appCodeForLocale("es-ES"))
+    assertEquals("lab-management-tw", appCodeForLocale("zh-TW"))
+    assertEquals("lab-management-tw", appCodeForLocale("zh-tw"))
+    assertEquals("lab-management-tw", appCodeForLocale("zh-tw-Hant"))
+    assertEquals(LAB_APP_CODE, appCodeForLocale("zh"))
+    assertEquals(LAB_APP_CODE, appCodeForLocale("zh-HK"))
   }
 
   @Test
@@ -510,6 +561,108 @@ class AuthSessionTest {
         }
     assertEquals(HttpStatusCode.OK, status)
     assertEquals("[]", body)
+  }
+
+  /**
+   * 五语补全（2026-12-31）：AL 头首段**全标签**透传——`zh-TW,zh;q=0.9`→tw 键、`ja-JP,ja;q=0.9`→ja 键
+   * （旧实现截首主子标签，zh-TW→zh，tw 键永远选不中的实付指纹）。
+   */
+  @Test
+  @Fn(["M01.F04.I01"])
+  fun `menus with zh-tw and ja headers pick per-locale twin keys`() {
+    val me =
+        fakeMeReturning(
+            mapOf(
+                LAB_APP_CODE to emptyList(),
+                "lab-management-tw" to
+                    listOf(
+                        SaasMenuNode(
+                            id = "t0",
+                            code = "dash-tw",
+                            title = "儀表板",
+                            type = "page",
+                            sortOrder = 1,
+                        ),
+                    ),
+                "lab-management-ja" to
+                    listOf(
+                        SaasMenuNode(
+                            id = "j0",
+                            code = "dash-ja",
+                            title = "ダッシュボード",
+                            type = "page",
+                            sortOrder = 1,
+                        ),
+                    ),
+            ),
+        )
+    val results =
+        withApp(
+            FakeSaasAuth(
+                login = twoTenantLogin,
+                service = { SaasToken(accessToken = "svc-at", refreshToken = "svc-rt") },
+            ),
+            me,
+        ) { client ->
+          val token = client.loginForToken()
+          listOf(
+              client.menusWithAl(token, "zh-TW,zh;q=0.9"),
+              client.menusWithAl(token, "ja-JP,ja;q=0.9"),
+          )
+        }
+    assertEquals(HttpStatusCode.OK, results[0].first)
+    assertEquals(listOf("t0"), menuIds(results[0].second))
+    assertEquals(HttpStatusCode.OK, results[1].first)
+    assertEquals(listOf("j0"), menuIds(results[1].second))
+  }
+
+  /**
+   * 六键落存（五语补全，2026-12-31）：saas 只回 lab-management-ja 树 → 登录链后缓存六键齐全， ja
+   * 可读；其余五键（base/en/tw/de/es）如实空树 200 []——键缺失才是 miss（503），不跨键 fallback。
+   */
+  @Test
+  @Fn(["M01.F04.I01"])
+  fun `cache menus fills six app code keys ja readable others empty trees as hit`() {
+    val me =
+        fakeMeReturning(
+            mapOf(
+                "lab-management-ja" to
+                    listOf(
+                        SaasMenuNode(
+                            id = "j0",
+                            code = "dash-ja",
+                            title = "ダッシュボード",
+                            type = "page",
+                            sortOrder = 1,
+                        ),
+                    ),
+            ),
+        )
+    val results =
+        withApp(
+            FakeSaasAuth(
+                login = twoTenantLogin,
+                service = { SaasToken(accessToken = "svc-at", refreshToken = "svc-rt") },
+            ),
+            me,
+        ) { client ->
+          val token = client.loginForToken()
+          listOf(
+              client.menusWithAl(token, "ja"),
+              client.menusWithAl(token, "en-US"),
+              client.menusWithAl(token, "zh-TW,zh;q=0.9"),
+              client.menusWithAl(token, "de-DE"),
+              client.menusWithAl(token, "es"),
+              client.getJson("/api/auth/menus", token),
+          )
+        }
+    assertEquals(HttpStatusCode.OK, results[0].first)
+    assertEquals(listOf("j0"), menuIds(results[0].second))
+    // 五键（en/tw/de/es/base）如实空树命中：200 []，不是 miss 503
+    for (i in 1..5) {
+      assertEquals(HttpStatusCode.OK, results[i].first, "index $i 实收: ${results[i].second}")
+      assertEquals("[]", results[i].second, "index $i")
+    }
   }
 
   // === permissions（M01.F04.I02）===

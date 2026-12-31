@@ -380,13 +380,13 @@ class AuthApiServiceImpl(
   private suspend fun cacheMenus(userId: String, accessToken: String) {
     try {
       val menuMap = saasMe.listMyMenusMap(accessToken)
-      menuCache.put(
-          userId,
-          mapOf(
-              LAB_APP_CODE to mapSaasMenus(menuMap[LAB_APP_CODE] ?: emptyList()),
-              LAB_APP_CODE_EN to mapSaasMenus(menuMap[LAB_APP_CODE_EN] ?: emptyList()),
-          ),
-      )
+      // B 案镜像（2026-12-29，正典=lab-nextjs menu-snapshot.ts）：一次拉整 Map，全部 appCode 键都落存；
+      // saas 缺的键如实存空树（不跨键 fallback——键缺失才是 miss）。五语补全（2026-12-31）：双键扩六键
+      // （base + 五 per-locale 孪生）
+      val keys = java.util.LinkedHashSet<String>()
+      keys.add(LAB_APP_CODE)
+      keys.addAll(PER_LOCALE_APP_CODES)
+      menuCache.put(userId, keys.associateWith { key -> mapSaasMenus(menuMap[key] ?: emptyList()) })
     } catch (err: UnauthorizedClientError) {
       logMenuFailure(userId, err)
     } catch (err: InvalidGrantError) {

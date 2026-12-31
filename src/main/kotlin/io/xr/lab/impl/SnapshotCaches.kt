@@ -8,24 +8,64 @@ private const val DEFAULT_GROUP_ICON = "resource"
 private const val DEFAULT_PAGE_ICON = "file"
 private const val MENU_TYPE_GROUP = "group"
 
-/** lab 家族在 saas 注册的 appCode（seeds apps.json 镜像）+ en 孪生（B 案镜像波，正典=lab-nextjs menu-snapshot.ts）。 */
+/**
+ * lab 家族在 saas 注册的 appCode（seeds apps.json 镜像）+ per-locale 孪生（B 案镜像波双键，五语补全 2026-12-31 六键，
+ * 正典=lab-nextjs menu-snapshot.ts）。
+ */
 const val LAB_APP_CODE = "lab-management"
 const val LAB_APP_CODE_EN = "lab-management-en"
+const val LAB_APP_CODE_TW = "lab-management-tw"
 
-/** locale → 快照键：en / en- 前缀（大小写不敏感）→ en 孪生键；其余含 null/空串/乱值 → base 键。正典逐字镜像。 */
+/**
+ * B 案五语补全（2026-12-31，alice-ja 空菜单实付）：saas per-locale 孪生键全集。 新语言进家族须三处同批：saas client
+ * 注册、本清单、appCodeForLocale。
+ */
+val PER_LOCALE_APP_CODES =
+    listOf(
+        LAB_APP_CODE_TW,
+        LAB_APP_CODE_EN,
+        "lab-management-ja",
+        "lab-management-de",
+        "lab-management-es",
+    )
+
+/** appCodeForLocale 映射键（en/ja/de/es；zh-tw 族在其前单独分流）。 */
+private val PER_LOCALE_KEYS = listOf("en", "ja", "de", "es")
+
+/**
+ * locale → 快照键（五语补全 2026-12-31，alice-ja 空菜单实付，正典=lab-nextjs menu-snapshot.ts 逐字镜像）：入参吃**全标签**
+ * （"zh-TW"/"ja-JP"，调用方勿再截首主子标签）。zh-tw/zh-tw- 前缀 → tw 孪生键；en/ja/de/es 精确或 `-` 前缀 → 对应孪生键；
+ * zh/zh-CN/zh-HK 等其余 zh 族（含 null/空串/乱值）→ base 键。新语言进家族须三处同批：saas client
+ * 注册、[PER_LOCALE_APP_CODES]、本映射。
+ */
+/**
+ * locale → 快照键（五语补全 2026-12-31，alice-ja 空菜单实付，正典=lab-nextjs menu-snapshot.ts 逐字镜像）：入参吃**全标签**
+ * （"zh-TW"/"ja-JP"，调用方勿再截首主子标签）。zh-tw/zh-tw- 前缀 → tw 孪生键；en/ja/de/es 精确或 `-` 前缀 → 对应孪生键；
+ * zh/zh-CN/zh-HK 等其余 zh 族（含 null/空串/乱值）→ base 键。新语言进家族须三处同批：saas client
+ * 注册、[PER_LOCALE_APP_CODES]、本映射。
+ */
 fun appCodeForLocale(locale: String?): String {
   val norm = locale?.trim()?.lowercase() ?: ""
-  return if (norm == "en" || norm.startsWith("en-")) LAB_APP_CODE_EN else LAB_APP_CODE
+  // zh 族拆分在前：zh-TW → -tw；zh/zh-CN/zh-HK 等其余 → base
+  val twinKey =
+      when {
+        norm.isEmpty() -> null
+        norm == "zh-tw" || norm.startsWith("zh-tw-") -> LAB_APP_CODE_TW
+        else ->
+            PER_LOCALE_KEYS.firstOrNull { norm == it || norm.startsWith("$it-") }
+                ?.let { "lab-management-$it" }
+      }
+  return twinKey ?: LAB_APP_CODE
 }
 
 /**
- * Accept-Language 首主子标签解析 → 快照键（正典=lab-nextjs menus route）：逗号切首段 → 分号截 → trim → 按 - 截主子标签 →
- * appCodeForLocale。
+ * Accept-Language 首段解析 → 快照键（五语补全 2026-12-31，正典=lab-nextjs menus route）：逗号切首段 → 分号截 → trim，
+ * **全标签**透传 [appCodeForLocale]——不再截首主子标签（zh-TW 被截成 zh 则 tw 键永远选不中的实付指纹）。
  */
 fun menusAppCodeFrom(header: String?): String {
   if (header == null) return appCodeForLocale(null)
   val head = header.substringBefore(',').substringBefore(';').trim()
-  return appCodeForLocale(head.substringBefore('-'))
+  return appCodeForLocale(head)
 }
 
 /**
