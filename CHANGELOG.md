@@ -10,6 +10,11 @@
 - `v0.1.0-20261025`（2026-10-25）— fix(deploy): COPY 尾斜杠语义——dist 内容摊进 /app，ENTRYPOINT 改 /app/bin/app（CI 指纹二连）
 
 ## [Unreleased]
+
+- **shared 5.147 分页 @doc 校准镜像（2027-01-01，shared 0888649）**：gen-shared regen
+  生成物（op/model 描述注释面漂移，纯描述零线格式）；shared 侧通用 `Page<T>` 中性化 +
+  切片域 8 op 语义落定见 shared CHANGELOG 正典条。
+
 - fix(menus): **菜单五语映射补全——ja/tw/de/es 空菜单修复（2026-12-31，alice-ja 空菜单实付）**——saas 侧 2026-12-28 起 per-locale oauth client 六语齐全（`lab-management-tw/en/ja/de/es`），但本仓 B 案镜像只接了 en 腿：`appCodeForLocale` 只映射 en→`lab-management-en` 其余回 base，ja/tw/de/es 用户菜单全空（zh 幸存=base 键、en 幸存=en 腿，与「目前就中文和en可以」吻合）。修复三处（正典=lab-nextjs menu-snapshot.ts 逐字镜像，springboot 7fc4f72 / aspnetcore 45936b5 同形状）：①`appCodeForLocale` 吃全标签——zh-tw/zh-tw- 前缀→`-tw`，en/ja/de/es 精确或 `-` 前缀→对应孪生键，其余→base；②`cacheMenus` 双键扩六键（base+`PER_LOCALE_APP_CODES`，saas 缺键如实存空树）；③`menusAppCodeFrom` 删 `substringBefore('-')` 截断——AL 头首段全标签透传（zh-TW 被截成 zh 则 tw 键永远选不中，第二处伤）。TDD：红证 gate L4 FAIL 2026-12-31T21:14（新测三例红）；detekt LongMethod/ReturnCount 触发按「旧实现×重构后测试（断言不变）」二次入红重取真红 21:18 出红。新测 3 例（appCodeForLocale ja/de/es/zh-tw 族、controller zh-TW/ja 头全标签透传、cacheMenus 六键落存 ja 可读余五键空树 200 []）。L0-L5 全绿。兄弟仓同步清单：springboot（7fc4f72 已收官）/aspnetcore（45936b5 已收官）/nextjs（81a5c06 已收官）/kotlin（本笔）/laravel/django 镜像待办。
 
 - chore(env): **LAB_CORS_ALLOWED_ORIGINS dev 白名单补 `http://localhost:5212`（lab-angular dev origin）**——截图审核批① CORS 家族同步波：lab-nextjs 3fb29d2 前置件先行，本笔按 L0.5 家族 synced key 同值契约回放六后端仓（example+local）；production 侧 `https://lab-angular.xiangru.uk` 早已在列，本笔仅 dev 面。兄弟仓同步清单：fastapi/go/kotlin/rails/springboot 同批（nextjs 已先行）。
