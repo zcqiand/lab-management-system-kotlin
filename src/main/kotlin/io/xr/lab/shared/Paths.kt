@@ -100,7 +100,7 @@ object Paths {
     @Resource("/api/contracts/{id}") class contractsGetContract(val id: kotlin.String)
 
     /**
-     * 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+     * 分页 1 基切片：page 缺省 1，pageSize 缺省 20，返回对应页 items 与 total。
      * @param page  (optional)
      * @param pageSize  (optional)
      * @param keyword  (optional)
@@ -211,7 +211,7 @@ object Paths {
     @Resource("/api/receipts/{id}/history") class receiptsGetReceiptHistory(val id: kotlin.String)
 
     /**
-     * 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+     * 分页 1 基切片：page 缺省 1，pageSize 缺省 20，返回对应页 items 与 total。
      * @param page  (optional)
      * @param pageSize  (optional)
      * @param keyword  (optional)
@@ -247,7 +247,7 @@ object Paths {
     @Resource("/api/samples/{id}") class samplesGetSample(val id: kotlin.String)
 
     /**
-     * 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+     * 分页 1 基切片：page 缺省 1，pageSize 缺省 20，返回对应页 items 与 total。
      * @param page  (optional)
      * @param pageSize  (optional)
      * @param receiptId  (optional)
@@ -301,7 +301,7 @@ object Paths {
     @Resource("/api/test-records/{id}") class testRecordsGetTestRecord(val id: kotlin.String)
 
     /**
-     * 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+     * 分页 1 基切片：page 缺省 1，pageSize 缺省 20，返回对应页 items 与 total。
      * @param page  (optional)
      * @param pageSize  (optional)
      * @param sampleId  (optional)

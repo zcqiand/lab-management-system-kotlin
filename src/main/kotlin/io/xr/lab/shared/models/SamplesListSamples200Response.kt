@@ -18,18 +18,18 @@ import io.xr.lab.shared.infrastructure.BadParameterException
 /**
  * 
  * @param items 
- * @param page 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
- * @param pageSize 当前实现仅回显，不切片。
+ * @param page 通用分页参数；具体语义以各 op 级 @doc 为准。
+ * @param pageSize 通用分页参数；具体语义以各 op 级 @doc 为准。
  * @param total 
  */
 @Serializable
 data class SamplesListSamples200Response(
     @kotlinx.serialization.SerialName("items")
     val items: kotlin.collections.List<Sample>,
-    /* 当前实现仅回显，不切片：参照实现返回全量，无分页语义。 */
+    /* 通用分页参数；具体语义以各 op 级 @doc 为准。 */
     @kotlinx.serialization.SerialName("page")
     val page: kotlin.Int,
-    /* 当前实现仅回显，不切片。 */
+    /* 通用分页参数；具体语义以各 op 级 @doc 为准。 */
     @kotlinx.serialization.SerialName("pageSize")
     val pageSize: kotlin.Int,
     @kotlinx.serialization.SerialName("total")
